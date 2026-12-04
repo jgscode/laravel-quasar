@@ -68,11 +68,15 @@
     background: rgba(0, 0, 0, 0.6);
 }
 
-// Navigation drawer: a shade darker than the page.
-.q-drawer.main-drawer {
-    background: #e6eaf0;
+// Navigation drawer: soft gradient with a faint primary glow, a shade darker than the page.
+.q-drawer__content.main-drawer {
+    background:
+        radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 12%, transparent), transparent 70%),
+        linear-gradient(180deg, #eef1f6, #dfe5ed);
 }
 
-.body--dark .q-drawer.main-drawer {
-    background: #0e0e0e;
+.body--dark .q-drawer__content.main-drawer {
+    background:
+        radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 20%, transparent), transparent 70%),
+        linear-gradient(180deg, #11141b, #090a0d);
 }
