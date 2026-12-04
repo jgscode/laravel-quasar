@@ -71,6 +71,11 @@
     color: var(--t-bar-fg);
 }
 
+// Destructive header action (sign out): a red that stays readable on each theme's bar.
+.q-btn.header-danger {
+    color: var(--t-danger);
+}
+
 // ---- User display settings (see resources/ts/settings.ts) ----
 
 :root {

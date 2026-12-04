@@ -54,7 +54,7 @@ function logout() {
                 <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true">
                     <q-tooltip>Configurações</q-tooltip>
                 </q-btn>
-                <q-btn flat round dense class="q-ml-sm" icon="logout" aria-label="Sair" @click="logout">
+                <q-btn flat round dense class="q-ml-sm header-danger" icon="logout" aria-label="Sair" @click="logout">
                     <q-tooltip>Sair</q-tooltip>
                 </q-btn>
             </q-toolbar>
