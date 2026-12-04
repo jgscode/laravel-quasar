@@ -69,11 +69,18 @@ function logout() {
                     <q-item-section>Início</q-item-section>
                 </q-item>
 
-                <q-item v-if="auth.user?.is_admin" clickable :to="{ name: 'users' }">
+                <q-item v-if="auth.can('users.index')" clickable :to="{ name: 'users' }">
                     <q-item-section avatar>
                         <q-icon name="group" />
                     </q-item-section>
                     <q-item-section>Usuários</q-item-section>
+                </q-item>
+
+                <q-item v-if="auth.user?.is_admin" clickable :to="{ name: 'roles' }">
+                    <q-item-section avatar>
+                        <q-icon name="admin_panel_settings" />
+                    </q-item-section>
+                    <q-item-section>Cargos</q-item-section>
                 </q-item>
             </q-list>
         </q-drawer>

@@ -8,6 +8,10 @@ export interface User {
     name: string;
     email: string;
     is_admin?: boolean;
+    // Names of the permissions granted by the user's roles (only on the signed-in user).
+    permissions?: string[];
+    // Roles of a user listed in the users table.
+    roles?: { id: number; name: string }[];
     settings?: Settings | null;
     created_at?: string;
     updated_at?: string;
@@ -34,6 +38,11 @@ export const auth = reactive({
         }
         this.loaded = true;
         return this.user;
+    },
+
+    // Admins can do everything. This only decides what the UI shows: the server enforces it.
+    can(permission: string): boolean {
+        return !!this.user && (!!this.user.is_admin || !!this.user.permissions?.includes(permission));
     },
 
     async login(credentials: Credentials): Promise<void> {

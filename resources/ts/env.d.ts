@@ -11,5 +11,7 @@ declare module 'vue-router' {
         guest?: boolean;
         requiresAuth?: boolean;
         requiresAdmin?: boolean;
+        // RBAC permission (route name) the page needs; admins always pass.
+        permission?: string;
     }
 }

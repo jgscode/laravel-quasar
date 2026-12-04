@@ -31,6 +31,7 @@ const columns: QTableColumn<User>[] = [
     { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
     { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true, classes: 'no-case' },
     { name: 'is_admin', label: 'Admin', field: 'is_admin', align: 'left', sortable: true },
+    { name: 'roles', label: 'Cargos', field: 'roles', align: 'left' },
     { name: 'created_at', label: 'Criado em', field: 'created_at', align: 'left', sortable: true },
     { name: 'updated_at', label: 'Atualizado em', field: 'updated_at', align: 'left', sortable: true },
     { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col', style: 'width: 0', headerStyle: 'width: 0', required: true },
@@ -201,7 +202,7 @@ onMounted(() => fetchWindow(visible));
             </template>
 
             <template #top-right>
-                <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
+                <q-btn v-if="auth.can('users.store')" color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
                 <q-input
                     v-model="search"
                     dense
@@ -273,15 +274,28 @@ onMounted(() => fetchWindow(visible));
                         <q-icon v-if="cell.row.is_admin" name="check" color="positive" size="sm" aria-label="Sim" />
                         <q-icon v-else name="close" color="grey" size="sm" aria-label="Não" />
                     </template>
+                    <template v-else-if="cell.col.name === 'roles'">
+                        <q-badge v-for="role in cell.row.roles" :key="role.id" outline color="primary" class="q-mr-xs">
+                            {{ role.name }}
+                        </q-badge>
+                    </template>
                     <template v-else-if="['created_at', 'updated_at'].includes(cell.col.name)">{{ formatDate(cell.row[cell.col.name as 'created_at' | 'updated_at']) }}</template>
-                    <q-btn v-else-if="cell.col.name === 'actions'" flat round dense icon="more_horiz">
+                    <q-btn
+                        v-else-if="cell.col.name === 'actions'"
+                        v-show="auth.can('users.update') || auth.can('users.destroy')"
+                        flat
+                        round
+                        dense
+                        icon="more_horiz"
+                    >
                         <q-menu auto-close>
                             <q-list class="q-py-md" style="min-width: 160px">
-                                <q-item clickable @click="openForm(cell.row)">
+                                <q-item v-if="auth.can('users.update')" clickable @click="openForm(cell.row)">
                                     <q-item-section avatar><q-icon name="edit" /></q-item-section>
                                     <q-item-section>Editar</q-item-section>
                                 </q-item>
                                 <q-item
+                                    v-if="auth.can('users.destroy')"
                                     clickable
                                     class="text-negative"
                                     :disable="cell.row.id === auth.user?.id"

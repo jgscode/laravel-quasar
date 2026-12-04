@@ -21,8 +21,14 @@ const router = createRouter({
                 {
                     path: 'usuarios',
                     name: 'users',
-                    meta: { requiresAdmin: true },
+                    meta: { permission: 'users.index' },
                     component: () => import('./pages/UsersPage.vue'),
+                },
+                {
+                    path: 'cargos',
+                    name: 'roles',
+                    meta: { requiresAdmin: true },
+                    component: () => import('./pages/RolesPage.vue'),
                 },
             ],
         },
@@ -35,6 +41,7 @@ router.beforeEach(async (to) => {
 
     if (to.meta.requiresAuth && !user) return { name: 'login' };
     if (to.meta.requiresAdmin && !user?.is_admin) return { name: 'home' };
+    if (to.meta.permission && !auth.can(to.meta.permission)) return { name: 'home' };
     if (to.meta.guest && user) return { name: 'home' };
 });
 
