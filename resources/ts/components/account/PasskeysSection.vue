@@ -91,7 +91,7 @@ onMounted(load);
             <q-list separator>
                 <q-item v-for="passkey in passkeys" :key="passkey.id">
                     <q-item-section avatar>
-                        <q-icon name="passkey" />
+                        <q-icon name="fingerprint" />
                     </q-item-section>
                     <q-item-section>
                         <q-item-label>{{ passkey.alias ?? 'Chave de acesso' }}</q-item-label>

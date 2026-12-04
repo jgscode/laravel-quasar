@@ -95,7 +95,7 @@ async function submitPasskey() {
                                 flat
                                 no-caps
                                 color="primary"
-                                icon="passkey"
+                                icon="fingerprint"
                                 label="Entrar com chave de acesso"
                                 class="full-width q-mt-sm"
                                 :disable="loading"
