@@ -3,7 +3,7 @@ import { Quasar, Notify } from 'quasar';
 import quasarLang from 'quasar/lang/pt-BR';
 import '@quasar/extras/material-icons/material-icons.css';
 import 'quasar/dist/quasar.css';
-import '../css/app.css';
+import '../scss/app.scss';
 
 import './bootstrap';
 import App from './App.vue';
