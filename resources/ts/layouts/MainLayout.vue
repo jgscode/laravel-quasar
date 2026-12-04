@@ -30,7 +30,8 @@ function logout() {
             <q-toolbar>
                 <q-btn flat round dense icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
-                <q-btn flat no-caps icon="account_circle" label="Conta">
+                <q-btn flat round dense icon="account_circle" aria-label="Conta">
+                    <q-tooltip>Conta</q-tooltip>
                     <q-menu>
                         <q-list style="min-width: 220px">
                             <q-item>
@@ -55,8 +56,24 @@ function logout() {
                         </q-list>
                     </q-menu>
                 </q-btn>
-                <q-btn flat round dense class="q-ml-sm" :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
-                <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true" />
+                <q-btn
+                    flat
+                    round
+                    dense
+                    class="q-ml-sm"
+                    :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+                    :aria-label="$q.dark.isActive ? 'Mudar para tema claro' : 'Mudar para tema escuro'"
+                    @click="toggleDark"
+                >
+                    <q-tooltip>
+                        <span :class="{ 'text-weight-bold': !$q.dark.isActive }">Claro</span>
+                        |
+                        <span :class="{ 'text-weight-bold': $q.dark.isActive }">Escuro</span>
+                    </q-tooltip>
+                </q-btn>
+                <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true">
+                    <q-tooltip>Configurações</q-tooltip>
+                </q-btn>
             </q-toolbar>
         </q-header>
 
