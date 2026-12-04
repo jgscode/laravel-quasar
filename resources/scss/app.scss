@@ -3,6 +3,13 @@
     --q-dark-shadow-color: #000;
 }
 
+// Dark mode palette: deep navy blue instead of Quasar's neutral grays.
+// --q-dark paints surfaces (dialogs, menus, cards, tables, forms); --q-dark-page the page.
+body.body--dark {
+    --q-dark: #131c30;
+    --q-dark-page: #0a1020;
+}
+
 // Darker background for all inputs (QInput, QSelect, ...).
 .q-field--standard .q-field__control {
     padding: 0 12px;
@@ -38,7 +45,7 @@
 }
 
 .body--dark .login-page {
-    --login-bg: #0d1016;
+    --login-bg: #0a1020;
     --login-dot: rgba(255, 255, 255, 0.12);
     --login-glow: color-mix(in srgb, var(--q-primary) 22%, transparent);
 }
@@ -85,14 +92,14 @@
 .body--dark .q-drawer__content.main-drawer {
     background:
         radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 20%, transparent), transparent 70%),
-        linear-gradient(180deg, #11141b, #090a0d);
+        linear-gradient(180deg, #0f1730, #080d1a);
 }
 
 // Header (dark mode only): deep gradient with a primary glow, matching the drawer.
 .body--dark .q-header.main-header {
     background:
         radial-gradient(60% 200% at 0% 0%, color-mix(in srgb, var(--q-primary) 35%, transparent), transparent 70%),
-        linear-gradient(90deg, #141824, #0b0d12);
+        linear-gradient(90deg, #12204a, #0a1020);
     color: #fff;
 }
 
