@@ -1,0 +1,261 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import axios, { isAxiosError } from 'axios';
+import { debounce, Dialog, Notify, type QTable, type QTableColumn } from 'quasar';
+import { auth, type User } from '../../stores/auth';
+import UserFormDialog from './UserFormDialog.vue';
+
+// Rows kept in memory around the visible range, and the wait before fetching.
+const GAP = 10;
+const FETCH_DEBOUNCE_MS = 400;
+const INITIAL_VISIBLE = { from: 0, to: 20 };
+
+interface Range {
+    from: number;
+    to: number;
+}
+
+interface Pagination {
+    sortBy: string;
+    descending: boolean;
+    page: number;
+    rowsPerPage: number;
+    rowsNumber?: number;
+}
+
+const columns: QTableColumn<User>[] = [
+    { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
+    { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true },
+    { name: 'is_admin', label: 'Perfil', field: 'is_admin', align: 'left', sortable: true },
+    { name: 'created_at', label: 'Criado em', field: 'created_at', align: 'left', sortable: true },
+    { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col' },
+];
+
+const table = useTemplateRef<QTable>('table');
+const search = ref('');
+const loading = ref(false);
+const total = ref(0);
+// Only the window around the visible rows lives here, keyed by absolute row index.
+const loaded = shallowRef(new Map<number, User>());
+const pagination = ref<Pagination>({ sortBy: 'name', descending: false, page: 1, rowsPerPage: 0, rowsNumber: 0 });
+
+const formOpen = ref(false);
+const editing = ref<User | null>(null);
+
+let visible: Range = { ...INITIAL_VISIBLE };
+let requestSeq = 0;
+
+// Rows not loaded yet are placeholders (negative id) rendered as skeletons.
+const rows = computed(() =>
+    Array.from({ length: total.value }, (_, i) => loaded.value.get(i) ?? ({ id: -(i + 1) } as User)),
+);
+
+async function fetchWindow({ from, to }: Range) {
+    const seq = ++requestSeq;
+    const offset = Math.max(0, from - GAP);
+    loading.value = true;
+    try {
+        const { data } = await axios.get<{ data: User[]; total: number }>('/api/users', {
+            params: {
+                search: search.value || undefined,
+                sort_by: pagination.value.sortBy,
+                descending: pagination.value.descending ? 1 : 0,
+                offset,
+                limit: Math.min(200, to + GAP - offset + 1),
+            },
+        });
+        if (seq !== requestSeq) return; // superseded by a newer request
+        total.value = pagination.value.rowsNumber = data.total;
+        loaded.value = new Map(data.data.map((user, i) => [offset + i, user]));
+    } catch {
+        if (seq === requestSeq) Notify.create({ type: 'negative', message: 'Não foi possível carregar os usuários.' });
+    } finally {
+        if (seq === requestSeq) loading.value = false;
+    }
+}
+
+const scheduleFetch = debounce(() => fetchWindow(visible), FETCH_DEBOUNCE_MS);
+
+function onVirtualScroll({ from, to }: Range) {
+    visible = { from, to };
+    let missing = false;
+    for (let i = from; i <= to && !missing; i++) missing = !loaded.value.has(i);
+    if (missing) scheduleFetch();
+    else scheduleFetch.cancel();
+}
+
+// Search/sort changed: the old window is meaningless, start again from the top.
+function restart() {
+    scheduleFetch.cancel();
+    visible = { ...INITIAL_VISIBLE };
+    table.value?.scrollTo(0);
+    fetchWindow(visible);
+}
+
+function onRequest({ pagination: next }: { pagination: Pagination }) {
+    pagination.value.sortBy = next.sortBy;
+    pagination.value.descending = next.descending;
+    restart();
+}
+
+function openForm(user: User | null) {
+    editing.value = user;
+    formOpen.value = true;
+}
+
+function confirmDelete(user: User) {
+    Dialog.create({
+        title: 'Excluir usuário',
+        message: `Deseja excluir ${user.name}? Esta ação não pode ser desfeita.`,
+        cancel: { flat: true, label: 'Cancelar' },
+        ok: { color: 'negative', label: 'Excluir' },
+        persistent: true,
+    }).onOk(async () => {
+        try {
+            await axios.delete(`/api/users/${user.id}`);
+            Notify.create({ type: 'positive', message: 'Usuário excluído.' });
+            fetchWindow(visible);
+        } catch (e) {
+            const message = isAxiosError(e) ? e.response?.data?.errors?.user?.[0] : undefined;
+            Notify.create({ type: 'negative', message: message ?? 'Não foi possível excluir o usuário.' });
+        }
+    });
+}
+
+function formatDate(iso: string | undefined): string {
+    return iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
+}
+
+watch(search, restart);
+onMounted(() => fetchWindow(visible));
+</script>
+
+<template>
+    <div class="users-table">
+        <q-table
+            ref="table"
+            class="absolute-full users-table__table"
+            flat
+            square
+            separator="none"
+            title="Usuários"
+            row-key="id"
+            binary-state-sort
+            virtual-scroll
+            :virtual-scroll-item-size="48"
+            :virtual-scroll-sticky-size-start="48"
+            :rows="rows"
+            :columns="columns"
+            :loading="loading"
+            v-model:pagination="pagination"
+            :rows-per-page-options="[0]"
+            hide-bottom
+            no-data-label="Nenhum usuário encontrado"
+            @virtual-scroll="onVirtualScroll"
+            @request="onRequest"
+        >
+            <template #top-right>
+                <q-input
+                    v-model="search"
+                    dense
+                    debounce="400"
+                    placeholder="Buscar por nome ou e-mail"
+                    style="min-width: 260px"
+                    class="q-mr-md"
+                >
+                    <template #prepend><q-icon name="search" /></template>
+                </q-input>
+                <q-btn color="primary" icon="add" label="Novo usuário" no-caps @click="openForm(null)" />
+            </template>
+
+            <template #body-cell="cell">
+                <q-td :props="cell">
+                    <q-skeleton v-if="cell.row.id < 0" type="text" :width="cell.col.name === 'actions' ? '24px' : '70%'" />
+                    <template v-else-if="cell.col.name === 'is_admin'">
+                        <q-badge v-if="cell.row.is_admin" color="primary">Administrador</q-badge>
+                        <span v-else class="text-grey">Usuário</span>
+                    </template>
+                    <template v-else-if="cell.col.name === 'created_at'">{{ formatDate(cell.row.created_at) }}</template>
+                    <q-btn v-else-if="cell.col.name === 'actions'" flat round dense icon="more_horiz">
+                        <q-menu auto-close>
+                            <q-list class="q-py-md" style="min-width: 160px">
+                                <q-item clickable @click="openForm(cell.row)">
+                                    <q-item-section avatar><q-icon name="edit" /></q-item-section>
+                                    <q-item-section>Editar</q-item-section>
+                                </q-item>
+                                <q-item
+                                    clickable
+                                    class="text-negative"
+                                    :disable="cell.row.id === auth.user?.id"
+                                    @click="confirmDelete(cell.row)"
+                                >
+                                    <q-item-section avatar><q-icon name="delete" /></q-item-section>
+                                    <q-item-section>Excluir</q-item-section>
+                                </q-item>
+                            </q-list>
+                        </q-menu>
+                    </q-btn>
+                    <template v-else>{{ cell.value }}</template>
+                </q-td>
+            </template>
+        </q-table>
+
+        <UserFormDialog v-model="formOpen" :user="editing" @saved="fetchWindow(visible)" />
+    </div>
+</template>
+
+<style lang="scss" scoped>
+.users-table__table {
+    --row-odd: #fff;
+    --row-even: #f3f5f7;
+    --row-head: rgba(223, 229, 236, 0.6);
+
+    // Sticky header (and sticky last column) over the virtual-scroll viewport.
+    :deep(thead tr th) {
+        position: sticky;
+        z-index: 1;
+        background: var(--row-head);
+        // Frosted glass: rows blur as they scroll underneath the header.
+        backdrop-filter: blur(8px) saturate(1.4);
+    }
+
+    :deep(thead tr:first-child th) {
+        top: 0;
+    }
+
+    &.q-table--loading :deep(thead tr:last-child th) {
+        top: 48px;
+    }
+
+    :deep(tbody tr:nth-of-type(odd)) {
+        --row-bg: var(--row-odd);
+        background: var(--row-bg);
+    }
+
+    :deep(tbody tr:nth-of-type(even)) {
+        --row-bg: var(--row-even);
+        background: var(--row-bg);
+    }
+
+    // Sticky cell: its row colour, translucent, with the same frosted glass as the header.
+    :deep(tbody .sticky-col) {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background: color-mix(in srgb, var(--row-bg) 60%, transparent);
+        backdrop-filter: blur(8px) saturate(1.4);
+    }
+
+    :deep(thead tr th.sticky-col) {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+    }
+}
+
+.body--dark .users-table__table {
+    --row-odd: #1d1d1d;
+    --row-even: #262626;
+    --row-head: rgba(54, 54, 54, 0.6);
+}
+</style>
