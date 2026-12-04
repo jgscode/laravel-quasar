@@ -1,4 +1,4 @@
-﻿import { createApp } from 'vue';
+import { createApp } from 'vue';
 import { Quasar, Notify } from 'quasar';
 import quasarLang from 'quasar/lang/pt-BR';
 import '@quasar/extras/material-icons/material-icons.css';
