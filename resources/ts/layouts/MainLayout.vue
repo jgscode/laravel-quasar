@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { Dialog } from 'quasar';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';
 import ConfigPanel from '../components/settings/ConfigPanel.vue';
@@ -9,9 +10,17 @@ const router = useRouter();
 const drawerOpen = ref(false);
 const configOpen = ref(false);
 
-async function logout() {
-    await auth.logout();
-    router.push({ name: 'login' });
+function logout() {
+    Dialog.create({
+        title: 'Sair',
+        message: 'Deseja realmente sair da sua conta?',
+        cancel: { flat: true, label: 'Cancelar' },
+        ok: { color: 'primary', label: 'Sair' },
+        persistent: true,
+    }).onOk(async () => {
+        await auth.logout();
+        router.push({ name: 'login' });
+    });
 }
 </script>
 

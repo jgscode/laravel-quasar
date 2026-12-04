@@ -1,5 +1,5 @@
 import { createApp } from 'vue';
-import { Quasar, Notify } from 'quasar';
+import { Quasar, Notify, Dialog } from 'quasar';
 import quasarLang from 'quasar/lang/pt-BR';
 import '@quasar/extras/material-icons/material-icons.css';
 import 'quasar/dist/quasar.css';
@@ -15,7 +15,7 @@ import { initTheme } from './theme';
 import { initSettings } from './settings';
 
 createApp(App)
-    .use(Quasar, { plugins: { Notify }, lang: quasarLang })
+    .use(Quasar, { plugins: { Notify, Dialog }, lang: quasarLang })
     .use(router)
     .mount('#app');
 
