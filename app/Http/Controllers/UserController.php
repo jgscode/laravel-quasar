@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Services\LikeSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,13 +26,10 @@ class UserController extends Controller
         ]);
 
         $query = User::query()
-            ->when($params['search'] ?? null, function ($query, string $search) {
-                $query->where(function ($q) use ($search) {
-                    foreach (self::SEARCHABLE_COLUMNS as $column) {
-                        $q->orWhere($column, 'like', "%{$search}%");
-                    }
-                });
-            });
+            ->when(
+                $params['search'] ?? null,
+                fn ($query, string $search) => LikeSearch::apply($query, $search, self::SEARCHABLE_COLUMNS),
+            );
 
         // Offset window (not pages): the virtual-scroll table asks for arbitrary row ranges.
         return response()->json([

@@ -73,6 +73,21 @@ class UserManagementTest extends TestCase
         }
     }
 
+    public function test_search_wildcard_and_literal_percent(): void
+    {
+        User::factory()->create(['name' => 'Jhon Wick', 'email' => 'a@example.com']);
+        User::factory()->create(['name' => 'Big Jhon Wick', 'email' => 'b@example.com']);
+        User::factory()->create(['name' => '100% Real', 'email' => 'c@example.com']);
+        User::factory()->create(['name' => '100 Real', 'email' => 'd@example.com']);
+        $admin = $this->actingAs($this->admin());
+
+        $admin->getJson('/api/users?search='.urlencode('Jhon  Wick'))->assertJsonPath('total', 2);
+        $admin->getJson('/api/users?search='.urlencode('Jhon??'))->assertJsonPath('total', 1);
+        $admin->getJson('/api/users?search='.urlencode('??Jhon Wick'))->assertJsonPath('total', 2);
+        $admin->getJson('/api/users?search='.urlencode('100%'))->assertJsonPath('total', 1);
+        $admin->getJson('/api/users?search='.urlencode('1_0'))->assertJsonPath('total', 0);
+    }
+
     public function test_list_rejects_invalid_sort_column(): void
     {
         $this->actingAs($this->admin())
