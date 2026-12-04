@@ -47,12 +47,6 @@ function logout() {
                                 </q-item-section>
                                 <q-item-section>Minha conta</q-item-section>
                             </q-item>
-                            <q-item clickable v-close-popup @click="logout">
-                                <q-item-section avatar>
-                                    <q-icon name="logout" />
-                                </q-item-section>
-                                <q-item-section>Sair</q-item-section>
-                            </q-item>
                         </q-list>
                     </q-menu>
                 </q-btn>
@@ -73,6 +67,9 @@ function logout() {
                 </q-btn>
                 <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true">
                     <q-tooltip>Configurações</q-tooltip>
+                </q-btn>
+                <q-btn flat round dense class="q-ml-sm" icon="logout" aria-label="Sair" @click="logout">
+                    <q-tooltip>Sair</q-tooltip>
                 </q-btn>
             </q-toolbar>
         </q-header>
