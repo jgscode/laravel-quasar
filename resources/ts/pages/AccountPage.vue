@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import ProfileSection from '../components/account/ProfileSection.vue';
 import EmailSection from '../components/account/EmailSection.vue';
 import PasswordSection from '../components/account/PasswordSection.vue';
+import PasskeysSection from '../components/account/PasskeysSection.vue';
 import DeleteAccountSection from '../components/account/DeleteAccountSection.vue';
 import SessionsList from '../components/account/SessionsList.vue';
 
@@ -17,6 +18,7 @@ const sessionsOpen = ref(false);
             <ProfileSection />
             <EmailSection />
             <PasswordSection />
+            <PasskeysSection />
 
             <q-card>
                 <q-card-section>

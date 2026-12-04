@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { isAxiosError } from 'axios';
 import type { Settings } from '../settings';
+import { getPasskey } from '../webauthn';
 
 export interface User {
     id: number;
@@ -37,6 +38,15 @@ export const auth = reactive({
 
     async login(credentials: Credentials): Promise<void> {
         this.user = (await window.axios.post<User>('/api/login', credentials)).data;
+        this.loaded = true;
+    },
+
+    async loginWithPasskey(remember: boolean): Promise<void> {
+        const { data: options } = await window.axios.post('/api/passkeys/login/options');
+        const assertion = await getPasskey(options);
+        this.user = (
+            await window.axios.post<User>('/api/passkeys/login', { ...assertion, ...(remember && { remember: true }) })
+        ).data;
         this.loaded = true;
     },
 

@@ -2,8 +2,10 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { isAxiosError } from 'axios';
+import { Notify } from 'quasar';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';
+import { passkeyErrorMessage, passkeysSupported } from '../webauthn';
 
 const router = useRouter();
 const form = reactive({ email: '', password: '', remember: false });
@@ -21,6 +23,27 @@ async function submit() {
         if (e.response?.status === 422) errors.value = e.response.data.errors;
         else if (e.response?.status === 429) errors.value = { email: ['Muitas tentativas. Aguarde um minuto.'] };
         else throw e;
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function submitPasskey() {
+    loading.value = true;
+    errors.value = {};
+    try {
+        await auth.loginWithPasskey(form.remember);
+        router.push({ name: 'home' });
+    } catch (e) {
+        if (isAxiosError(e) && e.response?.status === 429) {
+            errors.value = { email: ['Muitas tentativas. Aguarde um minuto.'] };
+        } else if (isAxiosError(e) && e.response?.status === 422) {
+            errors.value = { email: e.response.data.errors?.passkey ?? ['Chave de acesso não reconhecida.'] };
+        } else if (isAxiosError(e)) {
+            throw e;
+        } else {
+            Notify.create({ type: 'negative', message: passkeyErrorMessage(e) });
+        }
     } finally {
         loading.value = false;
     }
@@ -67,6 +90,17 @@ async function submit() {
 
                         <q-card-actions class="q-pa-md">
                             <q-btn type="submit" color="primary" label="Entrar" class="full-width" style="min-height: 56px" :loading="loading" />
+                            <q-btn
+                                v-if="passkeysSupported()"
+                                flat
+                                no-caps
+                                color="primary"
+                                icon="passkey"
+                                label="Entrar com chave de acesso"
+                                class="full-width q-mt-sm"
+                                :disable="loading"
+                                @click="submitPasskey"
+                            />
                         </q-card-actions>
                     </q-form>
                 </q-card>
