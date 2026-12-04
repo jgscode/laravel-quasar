@@ -17,6 +17,7 @@ const router = createRouter({
             meta: { requiresAuth: true },
             children: [
                 { path: '', name: 'home', component: () => import('./pages/HomePage.vue') },
+                { path: 'conta', name: 'account', component: () => import('./pages/AccountPage.vue') },
             ],
         },
         { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },

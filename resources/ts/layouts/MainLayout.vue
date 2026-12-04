@@ -16,10 +16,31 @@ async function logout() {
         <q-header elevated>
             <q-toolbar>
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
-                <span class="q-mr-sm gt-xs">{{ auth.user?.name }}</span>
                 <q-btn flat round dense :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
-                <q-btn flat round dense icon="logout" @click="logout">
-                    <q-tooltip>Sair</q-tooltip>
+                <q-btn flat no-caps icon="account_circle" label="Conta" class="q-ml-sm">
+                    <q-menu>
+                        <q-list style="min-width: 220px">
+                            <q-item>
+                                <q-item-section>
+                                    <q-item-label>{{ auth.user?.name }}</q-item-label>
+                                    <q-item-label caption>{{ auth.user?.email }}</q-item-label>
+                                </q-item-section>
+                            </q-item>
+                            <q-separator />
+                            <q-item clickable v-close-popup :to="{ name: 'account' }">
+                                <q-item-section avatar>
+                                    <q-icon name="manage_accounts" />
+                                </q-item-section>
+                                <q-item-section>Minha conta</q-item-section>
+                            </q-item>
+                            <q-item clickable v-close-popup @click="logout">
+                                <q-item-section avatar>
+                                    <q-icon name="logout" />
+                                </q-item-section>
+                                <q-item-section>Sair</q-item-section>
+                            </q-item>
+                        </q-list>
+                    </q-menu>
                 </q-btn>
             </q-toolbar>
         </q-header>
