@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { isAxiosError } from 'axios';
 import { Dialog, Notify } from 'quasar';
 import { useSavedFilters, type SavedFilter } from '../../composables/useSavedFilters';
@@ -13,6 +13,14 @@ const model = defineModel<FilterGroup>({ required: true });
 
 const { filters, load, save, remove } = useSavedFilters(props.resource);
 const selected = ref<SavedFilter | null>(null);
+
+// The model was replaced by something other than the selected saved filter (e.g. cleared).
+watch(
+    () => model.value.id,
+    (id) => {
+        if (selected.value && selected.value.definition.id !== id) selected.value = null;
+    },
+);
 
 function fail(e: unknown, fallback: string) {
     const message = isAxiosError(e) && e.response?.status === 422 ? e.response.data.message : fallback;
@@ -72,16 +80,17 @@ onMounted(() => load().catch((e) => fail(e, 'Não foi possível carregar os filt
 
 <template>
     <div>
-        <div class="row items-center no-wrap q-gutter-x-sm q-mb-md">
+        <div class="row items-center q-gutter-sm q-mb-md">
             <q-select
                 v-model="selected"
                 :options="filters"
                 option-label="name"
                 option-value="id"
                 dense
-                outlined
+                filled
                 clearable
                 label="Filtros salvos"
+                class="col-12 col-sm-auto"
                 style="min-width: 280px"
                 @update:model-value="pick"
             />

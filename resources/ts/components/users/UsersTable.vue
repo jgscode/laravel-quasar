@@ -278,13 +278,13 @@ onMounted(() => fetchWindow(visible));
             </template>
         </q-table>
 
-        <q-dialog v-model="filterOpen">
-            <q-card style="width: 1000px; max-width: 95vw">
+        <q-dialog v-model="filterOpen" :maximized="$q.screen.lt.sm">
+            <q-card style="width: 1000px; max-width: 100vw">
                 <q-card-section>
                     <div class="text-h6">Filtro avançado</div>
                 </q-card-section>
 
-                <q-card-section class="scroll" style="max-height: 65vh">
+                <q-card-section class="scroll" :style="{ maxHeight: $q.screen.lt.sm ? 'calc(100vh - 150px)' : '65vh' }">
                     <AdvancedSearchPanel v-model="draft" resource="users" :fields="filterFields" />
                 </q-card-section>
 

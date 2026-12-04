@@ -32,7 +32,8 @@ function onList(values: unknown[]) {
 </script>
 
 <template>
-    <div class="row no-wrap items-start q-gutter-x-sm">
+    <div class="row no-wrap items-start">
+        <div class="col row q-col-gutter-sm">
         <q-select
             :model-value="criterion.field"
             :options="fields"
@@ -41,9 +42,9 @@ function onList(values: unknown[]) {
             emit-value
             map-options
             dense
-            outlined
+            filled
             label="Campo"
-            style="width: 180px"
+            class="col-12 col-sm-4 col-md-3"
             @update:model-value="onField"
         />
         <q-select
@@ -52,13 +53,13 @@ function onList(values: unknown[]) {
             emit-value
             map-options
             dense
-            outlined
+            filled
             label="Operador"
-            style="width: 200px"
+            class="col-12 col-sm-4 col-md-3"
             @update:model-value="onOperator"
         />
 
-        <div class="col">
+        <div class="col-12 col-sm-4 col-md-6">
             <template v-if="kind === 'single'">
                 <q-select
                     v-if="type === 'boolean'"
@@ -67,7 +68,7 @@ function onList(values: unknown[]) {
                     emit-value
                     map-options
                     dense
-                    outlined
+                    filled
                     label="Valor"
                 />
                 <q-input
@@ -75,7 +76,7 @@ function onList(values: unknown[]) {
                     v-model.number="criterion.value"
                     type="number"
                     dense
-                    outlined
+                    filled
                     label="Valor"
                 />
                 <q-input
@@ -83,16 +84,16 @@ function onList(values: unknown[]) {
                     v-model="criterion.value"
                     :type="inputType"
                     dense
-                    outlined
+                    filled
                     label="Valor"
                     stack-label
                     :hint="isContains ? 'Use ?? onde pode haver qualquer texto' : undefined"
                 />
             </template>
 
-            <div v-else-if="kind === 'pair'" class="row no-wrap q-gutter-x-sm">
-                <q-input v-model="pair[0]" :type="inputType" dense outlined label="De" stack-label class="col" />
-                <q-input v-model="pair[1]" :type="inputType" dense outlined label="Até" stack-label class="col" />
+            <div v-else-if="kind === 'pair'" class="row q-col-gutter-sm">
+                <q-input v-model="pair[0]" :type="inputType" dense filled label="De" stack-label class="col-12 col-md" />
+                <q-input v-model="pair[1]" :type="inputType" dense filled label="Até" stack-label class="col-12 col-md" />
             </div>
 
             <q-select
@@ -104,13 +105,14 @@ function onList(values: unknown[]) {
                 new-value-mode="add-unique"
                 hide-dropdown-icon
                 dense
-                outlined
+                filled
                 label="Valores"
                 hint="Digite e tecle Enter para adicionar"
                 @update:model-value="onList"
             />
         </div>
+        </div>
 
-        <q-btn flat round dense icon="close" aria-label="Remover critério" @click="emit('remove')" />
+        <q-btn flat round dense icon="close" class="q-ml-xs" aria-label="Remover critério" @click="emit('remove')" />
     </div>
 </template>

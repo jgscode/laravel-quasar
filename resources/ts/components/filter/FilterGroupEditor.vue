@@ -7,7 +7,7 @@ const emit = defineEmits<{ remove: [] }>();
 
 const conjunctions = [
     { label: 'E', value: 'and' },
-    { label: 'Ou', value: 'or' },
+    { label: 'OU', value: 'or' },
 ];
 
 function addCriterion() {
@@ -29,17 +29,18 @@ function addGroup() {
 
         <div v-if="!group.children.length" class="text-caption text-grey-7 q-mb-sm">Nenhum critério.</div>
 
-        <div v-for="(node, i) in group.children" :key="node.id" class="row no-wrap items-start q-mb-sm">
+        <div v-for="(node, i) in group.children" :key="node.id" class="filter-group__node q-mb-sm">
             <div class="filter-group__conjunction">
                 <span v-if="i === 0" class="text-caption text-grey-7">Onde</span>
                 <q-btn-toggle
                     v-else
                     v-model="node.conjunction"
                     :options="conjunctions"
-                    dense
                     unelevated
                     no-caps
                     toggle-color="primary"
+                    class="filter-group__toggle"
+                    :spread="$q.screen.lt.sm"
                     aria-label="Conjunção"
                 />
             </div>
@@ -63,6 +64,16 @@ function addGroup() {
 </template>
 
 <style lang="scss" scoped>
+.filter-group__node {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+
+    > .col {
+        min-width: 0;
+    }
+}
+
 .filter-group--nested {
     border: 1px solid var(--q-primary);
     border-left-width: 3px;
@@ -71,8 +82,34 @@ function addGroup() {
 }
 
 .filter-group__conjunction {
-    width: 64px;
+    width: 112px;
     flex: none;
-    padding-top: 6px;
+    padding-top: 2px;
+    padding-right: 8px;
+}
+
+// Touch-sized targets (>= 40px) for the E|OU switch.
+.filter-group__toggle {
+    border: 1px solid var(--q-primary);
+
+    :deep(.q-btn) {
+        min-height: 40px;
+        min-width: 52px;
+        font-weight: 600;
+    }
+}
+
+// Narrow screens: the conjunction sits above its row instead of beside it.
+@media (max-width: 599px) {
+    .filter-group__node {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group__conjunction {
+        width: auto;
+        padding: 0;
+        margin-bottom: 8px;
+    }
 }
 </style>
