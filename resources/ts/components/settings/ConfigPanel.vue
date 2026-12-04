@@ -4,6 +4,7 @@ import { Notify } from 'quasar';
 import { useSubmit } from '../../composables/useSubmit';
 import {
     applySettings,
+    defaultSettings,
     fontFamilies,
     fontSizes,
     saveSettings,
@@ -22,6 +23,9 @@ const options = <T extends string>(map: Record<T, string | { label: string }>) =
         const entry = map[value];
         return { value, label: typeof entry === 'string' ? entry : entry.label };
     });
+
+// Back to the defaults (previewed now, persisted on save).
+const reset = () => Object.assign(form, defaultSettings);
 
 // Live preview; discarded unless saved.
 watch(form, () => applySettings(form), { deep: true });
@@ -80,7 +84,9 @@ onUnmounted(() => applySettings(userSettings()));
                 </div>
             </q-card-section>
 
-            <q-card-actions align="right" class="q-px-md q-pb-md">
+            <q-card-actions class="q-px-md q-pb-md">
+                <q-btn flat no-caps icon="restart_alt" label="Restaurar padrão" @click="reset" />
+                <q-space />
                 <q-btn flat label="Cancelar" @click="emit('close')" />
                 <q-btn type="submit" color="primary" label="Salvar" :loading="loading" />
             </q-card-actions>
