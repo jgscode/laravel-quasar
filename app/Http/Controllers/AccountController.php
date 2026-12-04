@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Database\Query\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
+class AccountController extends Controller
+{
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $request->user()->update($data);
+
+        return response()->json($request->user());
+    }
+
+    public function updateEmail(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->user())],
+            'current_password' => ['required', 'current_password'],
+        ]);
+
+        $request->user()->update(['email' => $data['email']]);
+
+        return response()->json($request->user());
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        $request->user()->update(['password' => $data['password']]);
+
+        return response()->json(status: 204);
+    }
+
+    public function sessions(Request $request): JsonResponse
+    {
+        $current = $request->session()->getId();
+
+        $sessions = $this->userSessions($request)
+            ->orderByDesc('last_activity')
+            ->get(['id', 'ip_address', 'user_agent', 'last_activity'])
+            ->map(fn ($session) => [
+                'id' => $session->id,
+                'ip_address' => $session->ip_address,
+                'user_agent' => $session->user_agent,
+                'last_active_at' => Carbon::createFromTimestamp($session->last_activity)->toIso8601String(),
+                'is_current' => $session->id === $current,
+            ]);
+
+        return response()->json($sessions);
+    }
+
+    public function revokeSession(Request $request, string $id): JsonResponse
+    {
+        $this->otherSessions($request)->where('id', $id)->delete();
+
+        return response()->json(status: 204);
+    }
+
+    public function revokeOtherSessions(Request $request): JsonResponse
+    {
+        $this->otherSessions($request)->delete();
+
+        return response()->json(status: 204);
+    }
+
+    private function userSessions(Request $request): Builder
+    {
+        return DB::table(config('session.table', 'sessions'))
+            ->where('user_id', $request->user()->id);
+    }
+
+    /**
+     * Every session except the current one, so it can never be revoked from
+     * here (use logout for that).
+     */
+    private function otherSessions(Request $request): Builder
+    {
+        return $this->userSessions($request)->where('id', '!=', $request->session()->getId());
+    }
+}

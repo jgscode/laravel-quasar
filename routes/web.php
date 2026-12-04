@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,6 +9,16 @@ Route::prefix('api')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::get('/user', [AuthController::class, 'user'])->middleware('auth');
+
+    Route::prefix('account')->middleware('auth')->group(function () {
+        Route::put('/profile', [AccountController::class, 'updateProfile']);
+        Route::put('/email', [AccountController::class, 'updateEmail'])->middleware('throttle:6,1');
+        Route::put('/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
+
+        Route::get('/sessions', [AccountController::class, 'sessions']);
+        Route::delete('/sessions', [AccountController::class, 'revokeOtherSessions']);
+        Route::delete('/sessions/{id}', [AccountController::class, 'revokeSession']);
+    });
 });
 
 // SPA: any non-API path is handled by the Vue router.

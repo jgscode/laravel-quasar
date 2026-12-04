@@ -1,0 +1,140 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class AccountTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_cannot_access_account_endpoints(): void
+    {
+        $this->putJson('/api/account/profile', ['name' => 'X'])->assertUnauthorized();
+        $this->getJson('/api/account/sessions')->assertUnauthorized();
+    }
+
+    public function test_user_can_update_name(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/account/profile', ['name' => 'Novo Nome'])
+            ->assertOk()
+            ->assertJsonPath('name', 'Novo Nome');
+
+        $this->assertSame('Novo Nome', $user->fresh()->name);
+    }
+
+    public function test_email_change_requires_current_password(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/account/email', ['email' => 'new@example.com', 'current_password' => 'wrong'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('current_password');
+
+        $this->actingAs($user)
+            ->putJson('/api/account/email', ['email' => 'new@example.com', 'current_password' => 'password'])
+            ->assertOk();
+
+        $this->assertSame('new@example.com', $user->fresh()->email);
+    }
+
+    public function test_email_must_be_unique(): void
+    {
+        $other = User::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->putJson('/api/account/email', ['email' => $other->email, 'current_password' => 'password'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+    }
+
+    public function test_user_can_change_password(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/account/password', [
+                'current_password' => 'password',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertNoContent();
+
+        $this->assertTrue(Hash::check('new-password-123', $user->fresh()->password));
+    }
+
+    public function test_password_change_requires_current_password_and_confirmation(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/account/password', [
+                'current_password' => 'wrong',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'different',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password', 'password']);
+    }
+
+    public function test_user_lists_only_own_sessions(): void
+    {
+        $user = User::factory()->create();
+        $this->insertSession('mine', $user->id);
+        $this->insertSession('theirs', User::factory()->create()->id);
+
+        $this->actingAs($user)
+            ->getJson('/api/account/sessions')
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', 'mine')
+            ->assertJsonPath('0.is_current', false);
+    }
+
+    public function test_user_can_revoke_own_session_but_not_anothers(): void
+    {
+        $user = User::factory()->create();
+        $this->insertSession('mine', $user->id);
+        $this->insertSession('theirs', User::factory()->create()->id);
+
+        $this->actingAs($user)->deleteJson('/api/account/sessions/theirs')->assertNoContent();
+        $this->assertDatabaseHas('sessions', ['id' => 'theirs']);
+
+        $this->actingAs($user)->deleteJson('/api/account/sessions/mine')->assertNoContent();
+        $this->assertDatabaseMissing('sessions', ['id' => 'mine']);
+    }
+
+    public function test_user_can_revoke_all_other_sessions(): void
+    {
+        $user = User::factory()->create();
+        $this->insertSession('a', $user->id);
+        $this->insertSession('b', $user->id);
+        $this->insertSession('theirs', User::factory()->create()->id);
+
+        $this->actingAs($user)->deleteJson('/api/account/sessions')->assertNoContent();
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'a']);
+        $this->assertDatabaseMissing('sessions', ['id' => 'b']);
+        $this->assertDatabaseHas('sessions', ['id' => 'theirs']);
+    }
+
+    private function insertSession(string $id, int $userId): void
+    {
+        DB::table('sessions')->insert([
+            'id' => $id,
+            'user_id' => $userId,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Mozilla/5.0 Chrome/120 Windows',
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
+    }
+}
