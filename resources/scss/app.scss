@@ -57,3 +57,13 @@
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
+
+// Dialog backdrop: blurred, lightened in light mode and darkened in dark mode.
+.q-dialog__backdrop {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(6px);
+}
+
+.body--dark .q-dialog__backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
