@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -24,12 +25,19 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Coherent timeline: created <= verified <= updated <= now.
+        $createdAt = Carbon::instance(fake()->dateTimeBetween('-2 years', '-3 days'));
+        $verifiedAt = $createdAt->copy()->addMinutes(fake()->numberBetween(1, 2880));
+        $updatedAt = Carbon::instance(fake()->dateTimeBetween($verifiedAt, 'now'));
+
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'email_verified_at' => $verifiedAt,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'created_at' => $createdAt,
+            'updated_at' => $updatedAt,
         ];
     }
 
