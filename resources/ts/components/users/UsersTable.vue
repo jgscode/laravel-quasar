@@ -215,15 +215,17 @@ onMounted(() => fetchWindow(visible));
                     </template>
                 </q-input>
                 <q-btn
-                    flat
-                    round
+                    :outline="!filter"
+                    :unelevated="!!filter"
                     dense
+                    no-caps
+                    color="primary"
                     icon="filter_alt"
-                    :color="filter ? 'primary' : undefined"
+                    label="Filtro"
+                    class="q-px-sm"
                     aria-label="Filtro avançado"
                     @click="openFilter"
                 >
-                    <q-badge v-if="filter" color="primary" rounded floating />
                     <q-tooltip>Filtro avançado</q-tooltip>
                 </q-btn>
             </template>
