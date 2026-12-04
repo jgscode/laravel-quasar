@@ -40,7 +40,6 @@ async function submit() {
                                 type="email"
                                 label="E-mail"
                                 autocomplete="username"
-                                outlined
                                 :error="!!errors.email"
                                 :error-message="errors.email?.[0]"
                             />
@@ -49,7 +48,6 @@ async function submit() {
                                 type="password"
                                 label="Senha"
                                 autocomplete="current-password"
-                                outlined
                                 :error="!!errors.password"
                                 :error-message="errors.password?.[0]"
                             />
