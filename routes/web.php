@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Session-based auth for the SPA (same domain: session cookie + CSRF via XSRF-TOKEN).
@@ -19,6 +20,11 @@ Route::prefix('api')->group(function () {
         Route::delete('/sessions', [AccountController::class, 'revokeOtherSessions']);
         Route::delete('/sessions/{id}', [AccountController::class, 'revokeSession']);
     });
+
+    // Admin-only user management.
+    Route::apiResource('users', UserController::class)
+        ->except('show')
+        ->middleware(['auth', 'can:manage-users']);
 });
 
 // SPA: any non-API path is handled by the Vue router.
