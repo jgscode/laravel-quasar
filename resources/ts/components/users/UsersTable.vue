@@ -165,11 +165,26 @@ onMounted(() => fetchWindow(visible));
                     v-model="search"
                     dense
                     debounce="400"
-                    placeholder="Buscar por ID, nome ou e-mail (?? = curinga)"
+                    placeholder="Localizar"
                     style="min-width: 260px"
                     class="q-mr-md"
                 >
                     <template #prepend><q-icon name="search" /></template>
+                    <template #append>
+                        <q-icon name="info" aria-label="Campos da busca">
+                            <q-tooltip class="text-body2 text-black bg-yellow-2">
+                                <div class="text-weight-bold">Busca em</div>
+                                <div>ID, Nome e E-mail</div>
+
+                                <div class="text-weight-bold q-mt-sm">Dica</div>
+                                <div>Use ?? onde pode haver qualquer texto.</div>
+                                <div>Ex.: <b>ana??</b> começa com "ana"</div>
+                                <div>Ex.: <b>??silva</b> termina com "silva"</div>
+                                <div>Ex.: <b>ana??silva</b> começa com "ana" e termina com "silva"</div>
+                                <div class="q-mt-sm"><b>??</b> significa "Qualquer coisa"</div>
+                            </q-tooltip>
+                        </q-icon>
+                    </template>
                 </q-input>
                 <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
             </template>
