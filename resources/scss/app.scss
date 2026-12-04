@@ -121,6 +121,10 @@ body,
     font-size: calc(12px * var(--app-font-scale));
 }
 
+.q-table tbody td {
+    font-size: calc(13px * var(--app-font-scale));
+}
+
 .q-field__label {
     font-size: calc(16px * var(--app-font-scale));
 }
