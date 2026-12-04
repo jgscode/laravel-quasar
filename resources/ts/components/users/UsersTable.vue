@@ -4,6 +4,8 @@ import axios, { isAxiosError } from 'axios';
 import { debounce, Dialog, Notify, type QTable, type QTableColumn } from 'quasar';
 import { auth, type User } from '../../stores/auth';
 import UserFormDialog from './UserFormDialog.vue';
+import AdvancedSearchPanel from '../filter/AdvancedSearchPanel.vue';
+import { cleanFilter, cloneFilter, newGroup, type FilterField, type FilterGroup } from '../filter/types';
 
 // Rows kept in memory around the visible range, and the wait before fetching.
 const GAP = 10;
@@ -33,6 +35,15 @@ const columns: QTableColumn<User>[] = [
     { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col', style: 'width: 0', headerStyle: 'width: 0', required: true },
 ];
 
+const filterFields: FilterField[] = [
+    { name: 'id', label: 'ID', type: 'number' },
+    { name: 'name', label: 'Nome', type: 'text' },
+    { name: 'email', label: 'E-mail', type: 'text' },
+    { name: 'is_admin', label: 'Admin', type: 'boolean' },
+    { name: 'created_at', label: 'Criado em', type: 'date' },
+    { name: 'updated_at', label: 'Atualizado em', type: 'date' },
+];
+
 const toggleable = columns.filter((c) => !c.required);
 const visibleColumns = ref(toggleable.map((c) => c.name));
 
@@ -43,6 +54,11 @@ const total = ref(0);
 // Only the window around the visible rows lives here, keyed by absolute row index.
 const loaded = shallowRef(new Map<number, User>());
 const pagination = ref<Pagination>({ sortBy: 'name', descending: false, page: 1, rowsPerPage: 0, rowsNumber: 0 });
+
+// `filter` is the applied advanced filter; `draft` is what the dialog is editing.
+const filter = ref<FilterGroup | null>(null);
+const draft = ref<FilterGroup>(newGroup());
+const filterOpen = ref(false);
 
 const formOpen = ref(false);
 const editing = ref<User | null>(null);
@@ -63,6 +79,7 @@ async function fetchWindow({ from, to }: Range) {
         const { data } = await axios.get<{ data: User[]; total: number }>('/api/users', {
             params: {
                 search: search.value || undefined,
+                filter: filter.value ? JSON.stringify(filter.value) : undefined,
                 sort_by: pagination.value.sortBy,
                 descending: pagination.value.descending ? 1 : 0,
                 offset,
@@ -103,6 +120,16 @@ function onRequest({ pagination: next }: { pagination: Pagination }) {
     restart();
 }
 
+function openFilter() {
+    draft.value = filter.value ? cloneFilter(filter.value) : newGroup();
+    filterOpen.value = true;
+}
+
+function applyFilter() {
+    filter.value = cleanFilter(draft.value);
+    filterOpen.value = false;
+}
+
 function openForm(user: User | null) {
     editing.value = user;
     formOpen.value = true;
@@ -131,7 +158,7 @@ function formatDate(iso: string | undefined): string {
     return iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
 }
 
-watch(search, restart);
+watch([search, filter], restart);
 onMounted(() => fetchWindow(visible));
 </script>
 
@@ -161,13 +188,14 @@ onMounted(() => fetchWindow(visible));
             @request="onRequest"
         >
             <template #top-right>
+                <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
                 <q-input
                     v-model="search"
                     dense
                     debounce="400"
                     placeholder="Localizar"
                     style="min-width: 260px"
-                    class="q-mr-md"
+                    class="q-mx-md"
                 >
                     <template #prepend><q-icon name="search" /></template>
                     <template #append>
@@ -186,7 +214,18 @@ onMounted(() => fetchWindow(visible));
                         </q-icon>
                     </template>
                 </q-input>
-                <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
+                <q-btn
+                    flat
+                    round
+                    dense
+                    icon="filter_alt"
+                    :color="filter ? 'primary' : undefined"
+                    aria-label="Filtro avançado"
+                    @click="openFilter"
+                >
+                    <q-badge v-if="filter" color="primary" rounded floating />
+                    <q-tooltip>Filtro avançado</q-tooltip>
+                </q-btn>
             </template>
 
             <template #header-cell-actions="props">
@@ -238,6 +277,25 @@ onMounted(() => fetchWindow(visible));
                 </q-td>
             </template>
         </q-table>
+
+        <q-dialog v-model="filterOpen">
+            <q-card style="width: 1000px; max-width: 95vw">
+                <q-card-section>
+                    <div class="text-h6">Filtro avançado</div>
+                </q-card-section>
+
+                <q-card-section class="scroll" style="max-height: 65vh">
+                    <AdvancedSearchPanel v-model="draft" resource="users" :fields="filterFields" />
+                </q-card-section>
+
+                <q-card-actions class="q-px-md q-pb-md">
+                    <q-btn flat no-caps label="Limpar" @click="draft = newGroup()" />
+                    <q-space />
+                    <q-btn flat no-caps label="Cancelar" v-close-popup />
+                    <q-btn color="primary" no-caps label="Aplicar" @click="applyFilter" />
+                </q-card-actions>
+            </q-card>
+        </q-dialog>
 
         <UserFormDialog v-model="formOpen" :user="editing" @saved="fetchWindow(visible)" />
     </div>
