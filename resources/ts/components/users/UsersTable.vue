@@ -200,7 +200,7 @@ onMounted(() => fetchWindow(visible));
                     <template #prepend><q-icon name="search" /></template>
                     <template #append>
                         <q-icon name="info" aria-label="Campos da busca">
-                            <q-tooltip class="text-body2 text-black bg-yellow-2">
+                            <q-tooltip>
                                 <div class="text-weight-bold">Busca em</div>
                                 <div>ID, Nome e E-mail</div>
 

@@ -68,6 +68,13 @@
     background: rgba(0, 0, 0, 0.6);
 }
 
+// Tooltips: pale yellow with black text, readable in both light and dark mode.
+.q-tooltip {
+    background: #fff9c4; // Quasar yellow-2
+    color: #000;
+    font-size: 0.875rem;
+}
+
 // Navigation drawer: soft gradient with a faint primary glow, a shade darker than the page.
 .q-drawer__content.main-drawer {
     background:
