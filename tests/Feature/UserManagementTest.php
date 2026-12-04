@@ -52,6 +52,22 @@ class UserManagementTest extends TestCase
             ->assertJsonPath('data.0.name', 'Zeca Silva');
     }
 
+    public function test_search_covers_every_visible_column_but_not_hidden_ones(): void
+    {
+        $user = User::factory()->create(['created_at' => '2031-07-09 10:00:00', 'remember_token' => 'secrettoken']);
+
+        $this->actingAs($this->admin())
+            ->getJson('/api/users?search=2031-07-09')
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $user->id);
+
+        $this->actingAs($this->admin())
+            ->getJson('/api/users?search=secrettoken')
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+    }
+
     public function test_list_rejects_invalid_sort_column(): void
     {
         $this->actingAs($this->admin())
