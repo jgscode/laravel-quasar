@@ -124,6 +124,7 @@ body,
 .q-field__bottom,
 .q-table th,
 .q-table__bottom,
+.q-tooltip,
 .q-badge {
     font-size: calc(12px * var(--app-font-scale));
 }
@@ -150,6 +151,7 @@ select {
         &,
         body,
         .q-btn,
+        .q-tooltip,
         input,
         textarea,
         select {
