@@ -63,7 +63,8 @@ class AdvancedFilterTest extends TestCase
 
     public function test_operators(): void
     {
-        $admin = User::factory()->create(['is_admin' => true, 'name' => 'Root', 'email' => 'root@x.com']);
+        // created_at pinned: the factory's random date would make the date assertions below flaky.
+        $admin = User::factory()->create(['is_admin' => true, 'name' => 'Root', 'email' => 'root@x.com', 'created_at' => '2026-03-01 00:00:00']);
         $a = User::factory()->create(['name' => '100% Real', 'email' => 'a@x.com', 'created_at' => '2026-01-10 15:00:00']);
         $b = User::factory()->create(['name' => '100x Fake', 'email' => 'b@x.com', 'created_at' => '2026-02-01 08:00:00']);
 
