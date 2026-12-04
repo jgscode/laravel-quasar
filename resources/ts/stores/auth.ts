@@ -9,6 +9,7 @@ export interface User {
     is_admin?: boolean;
     settings?: Settings | null;
     created_at?: string;
+    updated_at?: string;
 }
 
 export interface Credentials {

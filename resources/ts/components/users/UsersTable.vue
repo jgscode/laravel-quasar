@@ -24,12 +24,17 @@ interface Pagination {
 }
 
 const columns: QTableColumn<User>[] = [
+    { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
     { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
     { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true, classes: 'no-case' },
     { name: 'is_admin', label: 'Perfil', field: 'is_admin', align: 'left', sortable: true },
     { name: 'created_at', label: 'Criado em', field: 'created_at', align: 'left', sortable: true },
-    { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col' },
+    { name: 'updated_at', label: 'Atualizado em', field: 'updated_at', align: 'left', sortable: true },
+    { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col', style: 'width: 0', headerStyle: 'width: 0', required: true },
 ];
+
+const toggleable = columns.filter((c) => !c.required);
+const visibleColumns = ref(toggleable.map((c) => c.name));
 
 const table = useTemplateRef<QTable>('table');
 const search = ref('');
@@ -123,7 +128,7 @@ function confirmDelete(user: User) {
 }
 
 function formatDate(iso: string | undefined): string {
-    return iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
+    return iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
 }
 
 watch(search, restart);
@@ -146,6 +151,7 @@ onMounted(() => fetchWindow(visible));
             :virtual-scroll-sticky-size-start="48"
             :rows="rows"
             :columns="columns"
+            :visible-columns="visibleColumns"
             :loading="loading"
             v-model:pagination="pagination"
             :rows-per-page-options="[0]"
@@ -168,6 +174,24 @@ onMounted(() => fetchWindow(visible));
                 <q-btn color="primary" icon="add" label="Novo usuário" no-caps @click="openForm(null)" />
             </template>
 
+            <template #header-cell-actions="props">
+                <q-th :props="props">
+                    <q-btn flat round dense icon="visibility" aria-label="Colunas visíveis">
+                        <q-tooltip>Colunas visíveis</q-tooltip>
+                        <q-menu>
+                            <q-list style="min-width: 200px">
+                                <q-item v-for="col in toggleable" :key="col.name" tag="label" v-ripple>
+                                    <q-item-section side>
+                                        <q-checkbox v-model="visibleColumns" :val="col.name" dense />
+                                    </q-item-section>
+                                    <q-item-section>{{ col.label }}</q-item-section>
+                                </q-item>
+                            </q-list>
+                        </q-menu>
+                    </q-btn>
+                </q-th>
+            </template>
+
             <template #body-cell="cell">
                 <q-td :props="cell">
                     <q-skeleton v-if="cell.row.id < 0" type="text" :width="cell.col.name === 'actions' ? '24px' : '70%'" />
@@ -175,7 +199,7 @@ onMounted(() => fetchWindow(visible));
                         <q-badge v-if="cell.row.is_admin" color="primary">Administrador</q-badge>
                         <span v-else class="text-grey">Usuário</span>
                     </template>
-                    <template v-else-if="cell.col.name === 'created_at'">{{ formatDate(cell.row.created_at) }}</template>
+                    <template v-else-if="['created_at', 'updated_at'].includes(cell.col.name)">{{ formatDate(cell.row[cell.col.name as 'created_at' | 'updated_at']) }}</template>
                     <q-btn v-else-if="cell.col.name === 'actions'" flat round dense icon="more_horiz">
                         <q-menu auto-close>
                             <q-list class="q-py-md" style="min-width: 160px">
