@@ -31,7 +31,7 @@ class PasskeyController extends Controller
             ]);
         }
 
-        return response()->json($user);
+        return response()->json($user->append('permissions'));
     }
 
     // ---- Manage the signed-in user's passkeys ----

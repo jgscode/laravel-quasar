@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\AdvancedFilter;
 use App\Services\LikeSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -52,6 +54,7 @@ class UserController extends Controller
             'total' => $query->count(),
             'overall' => User::count(),
             'data' => $query
+                ->with('roles:id,name')
                 ->orderBy($params['sort_by'] ?? 'name', $request->boolean('descending') ? 'desc' : 'asc')
                 ->orderBy('id')
                 ->offset($params['offset'] ?? 0)
@@ -60,18 +63,45 @@ class UserController extends Controller
         ]);
     }
 
+    /**
+     * The roles the current user may hand out: admins any, everyone else only the roles they
+     * hold themselves. Open to anyone who can create or edit users.
+     */
+    public function assignableRoles(Request $request): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_unless($actor->hasPermission('users.store') || $actor->hasPermission('users.update'), 403);
+
+        $roles = $actor->is_admin ? Role::query() : $actor->roles();
+
+        return response()->json($roles->orderBy('name')->get(['roles.id', 'roles.name']));
+    }
+
     public function store(UserRequest $request): JsonResponse
     {
-        $user = new User($request->safe()->only(['name', 'email', 'password']));
-        $user->is_admin = $request->boolean('is_admin');
-        $user->save();
+        $actor = $request->user();
+        $this->ensureMayChangeAdminFlag($actor, $request, false);
 
-        return response()->json($user, 201);
+        $user = new User($request->safe()->only(['name', 'email', 'password']));
+        $user->is_admin = $actor->is_admin && $request->boolean('is_admin');
+
+        DB::transaction(function () use ($user, $actor, $request) {
+            $user->save();
+            $this->assignRoles($actor, $user, $request);
+        });
+
+        return response()->json($user->load('roles:id,name'), 201);
     }
 
     public function update(UserRequest $request, User $user): JsonResponse
     {
-        if ($user->is($request->user()) && $request->has('is_admin') && ! $request->boolean('is_admin')) {
+        Gate::authorize('update', $user);
+
+        $actor = $request->user();
+        $this->ensureMayChangeAdminFlag($actor, $request, $user->is_admin);
+
+        if ($user->is($actor) && $request->has('is_admin') && ! $request->boolean('is_admin')) {
             throw ValidationException::withMessages([
                 'is_admin' => 'Você não pode remover seu próprio acesso de administrador.',
             ]);
@@ -82,17 +112,22 @@ class UserController extends Controller
             fn ($value) => $value !== null && $value !== '',
         ));
 
-        if ($request->has('is_admin')) {
+        if ($actor->is_admin && $request->has('is_admin')) {
             $user->is_admin = $request->boolean('is_admin');
         }
 
-        $user->save();
+        DB::transaction(function () use ($user, $actor, $request) {
+            $user->save();
+            $this->assignRoles($actor, $user, $request);
+        });
 
-        return response()->json($user);
+        return response()->json($user->load('roles:id,name'));
     }
 
     public function destroy(Request $request, User $user): JsonResponse
     {
+        Gate::authorize('delete', $user);
+
         if ($user->is($request->user())) {
             throw ValidationException::withMessages([
                 'user' => 'Você não pode excluir a sua própria conta.',
@@ -105,5 +140,45 @@ class UserController extends Controller
         });
 
         return response()->json(status: 204);
+    }
+
+    /** Only admins decide who is an admin; anyone else sending a different value is refused. */
+    private function ensureMayChangeAdminFlag(User $actor, UserRequest $request, bool $current): void
+    {
+        if (! $actor->is_admin && $request->has('is_admin') && $request->boolean('is_admin') !== $current) {
+            throw ValidationException::withMessages([
+                'is_admin' => 'Apenas administradores podem alterar este campo.',
+            ]);
+        }
+    }
+
+    /**
+     * Applies `role_ids`. Admins replace the user's roles. Anyone else may only hand out roles
+     * they hold: the user's other roles are left exactly as they were.
+     */
+    private function assignRoles(User $actor, User $target, UserRequest $request): void
+    {
+        if (! $request->has('role_ids')) {
+            return;
+        }
+
+        $requested = collect($request->input('role_ids'))->map(fn ($id) => (int) $id)->unique();
+
+        if ($actor->is_admin) {
+            $target->roles()->sync($requested->all());
+        } else {
+            $own = $actor->roles()->pluck('roles.id');
+
+            if ($requested->diff($own)->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'role_ids' => 'Você só pode atribuir cargos que você possui.',
+                ]);
+            }
+
+            $untouchable = $target->roles()->pluck('roles.id')->diff($own);
+            $target->roles()->sync($untouchable->merge($requested)->unique()->all());
+        }
+
+        $target->forgetPermissionCache();
     }
 }

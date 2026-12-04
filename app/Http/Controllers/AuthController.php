@@ -22,7 +22,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return response()->json($request->user());
+        return response()->json($request->user()->append('permissions'));
     }
 
     public function logout(Request $request): JsonResponse
@@ -37,6 +37,6 @@ class AuthController extends Controller
 
     public function user(Request $request): JsonResponse
     {
-        return response()->json($request->user());
+        return response()->json($request->user()->append('permissions'));
     }
 }

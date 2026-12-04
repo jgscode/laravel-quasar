@@ -27,6 +27,8 @@ class UserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
             'password' => [$user ? 'nullable' : 'required', Password::defaults()],
             'is_admin' => ['sometimes', 'boolean'],
+            'role_ids' => ['sometimes', 'array'],
+            'role_ids.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
         ];
     }
 }

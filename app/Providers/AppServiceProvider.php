@@ -21,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('manage-users', fn (User $user) => $user->is_admin);
+        // Admin-only areas that RBAC never delegates (roles, role assignment rules).
+        Gate::define('admin', fn (User $user) => $user->is_admin);
+
+        // The RBAC test subject (products) exists only where it is safe to have it.
+        if ($this->app->environment(['local', 'testing'])) {
+            $this->loadMigrationsFrom(database_path('migrations/sandbox'));
+        }
     }
 }
