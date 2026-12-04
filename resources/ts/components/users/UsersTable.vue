@@ -206,9 +206,12 @@ onMounted(() => fetchWindow(visible));
 
 <style lang="scss" scoped>
 .users-table__table {
-    --row-odd: #fff;
-    --row-even: #f3f5f7;
-    --row-head: rgba(223, 229, 236, 0.6);
+    // Blue-tinted neutrals matching the drawer/header gradients.
+    --row-odd: #f8f9fc;
+    --row-even: #eef1f7;
+    --row-head: color-mix(in srgb, var(--q-primary) 10%, rgb(223 229 237 / 0.65));
+
+    background: var(--row-odd);
 
     // Sticky header (and sticky last column) over the virtual-scroll viewport.
     :deep(thead tr th) {
@@ -254,8 +257,8 @@ onMounted(() => fetchWindow(visible));
 }
 
 .body--dark .users-table__table {
-    --row-odd: #1d1d1d;
-    --row-even: #262626;
-    --row-head: rgba(54, 54, 54, 0.6);
+    --row-odd: #10131a;
+    --row-even: #161a24;
+    --row-head: color-mix(in srgb, var(--q-primary) 18%, rgb(20 24 36 / 0.65));
 }
 </style>
