@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vue-tsc --noEmit && vite build",
         "dev": "vite"
     },
     "devDependencies": {
@@ -13,7 +13,9 @@
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^3.2.1",
         "sass-embedded": "^1.108.2",
-        "vite": "^8.4.1"
+        "typescript": "^6.0.3",
+        "vite": "^8.4.1",
+        "vue-tsc": "^3.3.14"
     },
     "dependencies": {
         "@quasar/extras": "^2.1.0",

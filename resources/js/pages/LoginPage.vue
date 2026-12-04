@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { isAxiosError } from 'axios';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';
 
 const router = useRouter();
 const form = reactive({ email: '', password: '', remember: false });
-const errors = ref({});
+const errors = ref<Record<string, string[]>>({});
 const loading = ref(false);
 
 async function submit() {
@@ -16,6 +17,7 @@ async function submit() {
         await auth.login(form);
         router.push({ name: 'home' });
     } catch (e) {
+        if (!isAxiosError(e)) throw e;
         if (e.response?.status === 422) errors.value = e.response.data.errors;
         else if (e.response?.status === 429) errors.value = { email: ['Muitas tentativas. Aguarde um minuto.'] };
         else throw e;

@@ -1,0 +1,43 @@
+import { reactive } from 'vue';
+import { isAxiosError } from 'axios';
+
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    is_admin?: boolean;
+}
+
+export interface Credentials {
+    email: string;
+    password: string;
+    remember: boolean;
+}
+
+export const auth = reactive({
+    user: null as User | null,
+    loaded: false,
+
+    // Resolves the current session once; a 401 simply means "guest".
+    async fetchUser(): Promise<User | null> {
+        if (this.loaded) return this.user;
+        try {
+            this.user = (await window.axios.get<User>('/api/user')).data;
+        } catch (e) {
+            if (!isAxiosError(e) || e.response?.status !== 401) throw e;
+            this.user = null;
+        }
+        this.loaded = true;
+        return this.user;
+    },
+
+    async login(credentials: Credentials): Promise<void> {
+        this.user = (await window.axios.post<User>('/api/login', credentials)).data;
+        this.loaded = true;
+    },
+
+    async logout(): Promise<void> {
+        await window.axios.post('/api/logout');
+        this.user = null;
+    },
+});

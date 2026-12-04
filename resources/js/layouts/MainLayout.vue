@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';

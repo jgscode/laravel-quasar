@@ -1,0 +1,14 @@
+import type { Axios } from 'axios';
+
+declare global {
+    interface Window {
+        axios: Axios;
+    }
+}
+
+declare module 'vue-router' {
+    interface RouteMeta {
+        guest?: boolean;
+        requiresAuth?: boolean;
+    }
+}

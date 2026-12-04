@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useQuasar } from 'quasar';
 
 const $q = useQuasar();
 const loading = ref(false);
-const result = ref(null);
+const result = ref<unknown>(null);
 
 async function ping() {
     loading.value = true;
