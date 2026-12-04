@@ -17,19 +17,27 @@ class UserController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'sort_by' => ['nullable', 'in:name,email,is_admin,created_at'],
             'descending' => ['nullable', 'boolean'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'offset' => ['nullable', 'integer', 'min:0'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:200'],
         ]);
 
-        $users = User::query()
+        $query = User::query()
             ->when($params['search'] ?? null, function ($query, string $search) {
                 $query->where(fn ($q) => $q
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%"));
-            })
-            ->orderBy($params['sort_by'] ?? 'name', $request->boolean('descending') ? 'desc' : 'asc')
-            ->paginate($params['per_page'] ?? 15);
+            });
 
-        return response()->json($users);
+        // Offset window (not pages): the virtual-scroll table asks for arbitrary row ranges.
+        return response()->json([
+            'total' => $query->count(),
+            'data' => $query
+                ->orderBy($params['sort_by'] ?? 'name', $request->boolean('descending') ? 'desc' : 'asc')
+                ->orderBy('id')
+                ->offset($params['offset'] ?? 0)
+                ->limit($params['limit'] ?? 50)
+                ->get(),
+        ]);
     }
 
     public function store(UserRequest $request): JsonResponse
