@@ -10,5 +10,6 @@ declare module 'vue-router' {
     interface RouteMeta {
         guest?: boolean;
         requiresAuth?: boolean;
+        requiresAdmin?: boolean;
     }
 }

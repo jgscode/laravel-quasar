@@ -18,6 +18,12 @@ const router = createRouter({
             children: [
                 { path: '', name: 'home', component: () => import('./pages/HomePage.vue') },
                 { path: 'conta', name: 'account', component: () => import('./pages/AccountPage.vue') },
+                {
+                    path: 'usuarios',
+                    name: 'users',
+                    meta: { requiresAdmin: true },
+                    component: () => import('./pages/UsersPage.vue'),
+                },
             ],
         },
         { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
@@ -28,6 +34,7 @@ router.beforeEach(async (to) => {
     const user = await auth.fetchUser();
 
     if (to.meta.requiresAuth && !user) return { name: 'login' };
+    if (to.meta.requiresAdmin && !user?.is_admin) return { name: 'home' };
     if (to.meta.guest && user) return { name: 'home' };
 });
 
