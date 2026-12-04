@@ -15,7 +15,9 @@
 }
 
 // Darker background for all inputs (QInput, QSelect, ...).
-.q-field--standard .q-field__control {
+// (the dense variant needs its own selector: Quasar zeroes its side padding.)
+.q-field--standard .q-field__control,
+.q-field--standard.q-field--dense .q-field__control {
     padding: 0 12px;
     border-radius: var(--t-radius) var(--t-radius) 0 0;
     background: var(--t-field-bg);
