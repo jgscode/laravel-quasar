@@ -55,6 +55,8 @@ const table = useTemplateRef<QTable>('table');
 const search = ref('');
 const loading = ref(false);
 const total = ref(0);
+// Every registered user, regardless of search and filter.
+const overall = ref(0);
 // Only the window around the visible rows lives here, keyed by absolute row index.
 const loaded = shallowRef(new Map<number, User>());
 const pagination = ref<Pagination>({ sortBy: 'name', descending: false, page: 1, rowsPerPage: 0, rowsNumber: 0 });
@@ -80,7 +82,7 @@ async function fetchWindow({ from, to }: Range) {
     const offset = Math.max(0, from - GAP);
     loading.value = true;
     try {
-        const { data } = await axios.get<{ data: User[]; total: number }>('/api/users', {
+        const { data } = await axios.get<{ data: User[]; total: number; overall: number }>('/api/users', {
             params: {
                 search: search.value || undefined,
                 filter: filter.value ? JSON.stringify(filter.value) : undefined,
@@ -92,6 +94,7 @@ async function fetchWindow({ from, to }: Range) {
         });
         if (seq !== requestSeq) return; // superseded by a newer request
         total.value = pagination.value.rowsNumber = data.total;
+        overall.value = data.overall;
         loaded.value = new Map(data.data.map((user, i) => [offset + i, user]));
     } catch {
         if (seq === requestSeq) Notify.create({ type: 'negative', message: 'Não foi possível carregar os usuários.' });
@@ -186,11 +189,17 @@ onMounted(() => fetchWindow(visible));
             :loading="loading"
             v-model:pagination="pagination"
             :rows-per-page-options="[0]"
-            hide-bottom
             no-data-label="Nenhum usuário encontrado"
             @virtual-scroll="onVirtualScroll"
             @request="onRequest"
         >
+            <template #bottom>
+                <div class="text-caption" role="status">
+                    {{ total.toLocaleString('pt-BR') }} {{ total === 1 ? 'registro encontrado' : 'registros encontrados' }}
+                    de {{ overall.toLocaleString('pt-BR') }}
+                </div>
+            </template>
+
             <template #top-right>
                 <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
                 <q-input

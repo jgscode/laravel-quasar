@@ -50,6 +50,7 @@ class UserController extends Controller
         // Offset window (not pages): the virtual-scroll table asks for arbitrary row ranges.
         return response()->json([
             'total' => $query->count(),
+            'overall' => User::count(),
             'data' => $query
                 ->orderBy($params['sort_by'] ?? 'name', $request->boolean('descending') ? 'desc' : 'asc')
                 ->orderBy('id')

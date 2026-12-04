@@ -43,6 +43,7 @@ class UserManagementTest extends TestCase
             ->getJson('/api/users?search=zeca')
             ->assertOk()
             ->assertJsonPath('total', 1)
+            ->assertJsonPath('overall', User::count())
             ->assertJsonPath('data.0.email', 'zeca@example.com')
             ->assertJsonMissingPath('data.0.password');
 
