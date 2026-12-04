@@ -139,6 +139,28 @@ class AccountTest extends TestCase
         $this->assertSame($settings, $user->fresh()->settings);
     }
 
+    public function test_user_can_save_visible_columns_per_resource(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/account/columns', ['resource' => 'users', 'columns' => ['id', 'name']])
+            ->assertOk();
+
+        $this->assertSame(['id', 'name'], $user->fresh()->settings['columns']['users']);
+    }
+
+    public function test_saving_display_settings_keeps_visible_columns(): void
+    {
+        $user = User::factory()->create(['settings' => ['columns' => ['users' => ['id']]]]);
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', ['font_family' => 'default', 'text_case' => 'normal', 'font_size' => 'md'])
+            ->assertOk();
+
+        $this->assertSame(['id'], $user->fresh()->settings['columns']['users']);
+    }
+
     public function test_settings_reject_unknown_values(): void
     {
         $this->actingAs(User::factory()->create())

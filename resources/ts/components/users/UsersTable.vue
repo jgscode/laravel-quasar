@@ -3,6 +3,7 @@ import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue
 import axios, { isAxiosError } from 'axios';
 import { debounce, Dialog, Notify, type QTable, type QTableColumn } from 'quasar';
 import { auth, type User } from '../../stores/auth';
+import { saveColumns, savedColumns } from '../../settings';
 import UserFormDialog from './UserFormDialog.vue';
 import AdvancedSearchPanel from '../filter/AdvancedSearchPanel.vue';
 import { cleanFilter, cloneFilter, newGroup, type FilterField, type FilterGroup } from '../filter/types';
@@ -45,7 +46,10 @@ const filterFields: FilterField[] = [
 ];
 
 const toggleable = columns.filter((c) => !c.required);
-const visibleColumns = ref(toggleable.map((c) => c.name));
+const visibleColumns = ref(
+    toggleable.map((c) => c.name).filter((name) => savedColumns('users')?.includes(name) ?? true),
+);
+watch(visibleColumns, (cols) => void saveColumns('users', cols).catch(() => undefined));
 
 const table = useTemplateRef<QTable>('table');
 const search = ref('');
@@ -232,7 +236,14 @@ onMounted(() => fetchWindow(visible));
 
             <template #header-cell-actions="props">
                 <q-th :props="props">
-                    <q-btn flat round dense icon="visibility" aria-label="Colunas visíveis">
+                    <q-btn
+                        flat
+                        round
+                        dense
+                        icon="visibility"
+                        :color="visibleColumns.length < toggleable.length ? 'warning' : undefined"
+                        aria-label="Colunas visíveis"
+                    >
                         <q-tooltip>Colunas visíveis</q-tooltip>
                         <q-menu>
                             <q-list style="min-width: 200px">

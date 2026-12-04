@@ -5,6 +5,8 @@ export interface Settings {
     font_family: 'default' | 'roboto-condensed' | 'segoe-ui';
     text_case: 'normal' | 'uppercase' | 'lowercase' | 'capitalize';
     font_size: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    // Visible table columns per resource (e.g. `users`); absent means all.
+    columns?: Record<string, string[]>;
 }
 
 export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md' };
@@ -49,6 +51,14 @@ export function applySettings(s: Settings) {
 // Re-applies whenever the logged-in user (login, logout, saved settings) changes.
 export function initSettings() {
     watch(() => auth.user?.settings, () => applySettings(userSettings()), { immediate: true, deep: true });
+}
+
+export function savedColumns(resource: string): string[] | undefined {
+    return auth.user?.settings?.columns?.[resource];
+}
+
+export async function saveColumns(resource: string, columns: string[]): Promise<void> {
+    auth.user = (await window.axios.put('/api/account/columns', { resource, columns })).data;
 }
 
 export async function saveSettings(s: Settings): Promise<void> {

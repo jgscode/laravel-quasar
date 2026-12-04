@@ -58,9 +58,27 @@ class AccountController extends Controller
             'font_size' => ['required', Rule::in(['xs', 'sm', 'md', 'lg', 'xl'])],
         ]);
 
-        $request->user()->update(['settings' => $data]);
+        $user = $request->user();
+        $user->update(['settings' => [...($user->settings ?? []), ...$data]]);
 
-        return response()->json($request->user());
+        return response()->json($user);
+    }
+
+    /** Remembers which columns the user shows in a given resource's table. */
+    public function updateColumns(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'resource' => ['required', 'string', 'max:50', 'regex:/^[a-z0-9_-]+$/'],
+            'columns' => ['present', 'array', 'max:50'],
+            'columns.*' => ['string', 'max:50'],
+        ]);
+
+        $user = $request->user();
+        $settings = $user->settings ?? [];
+        $settings['columns'][$data['resource']] = array_values(array_unique($data['columns']));
+        $user->update(['settings' => $settings]);
+
+        return response()->json($user);
     }
 
     public function destroy(Request $request): JsonResponse
