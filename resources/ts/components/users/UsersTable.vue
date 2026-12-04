@@ -27,7 +27,7 @@ interface Pagination {
 }
 
 const columns: QTableColumn<User>[] = [
-    { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
+    { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true, style: 'width: 0', headerStyle: 'width: 0' },
     { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
     { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true, classes: 'no-case' },
     { name: 'is_admin', label: 'Admin', field: 'is_admin', align: 'left', sortable: true },
@@ -268,7 +268,7 @@ onMounted(() => fetchWindow(visible));
 
             <template #body-cell="cell">
                 <q-td :props="cell">
-                    <q-skeleton v-if="cell.row.id < 0" type="text" :width="cell.col.name === 'actions' ? '24px' : '70%'" />
+                    <q-skeleton v-if="cell.row.id < 0" type="text" :width="['id', 'actions'].includes(cell.col.name) ? '24px' : '70%'" />
                     <template v-else-if="cell.col.name === 'is_admin'">
                         <q-icon v-if="cell.row.is_admin" name="check" color="positive" size="sm" aria-label="Sim" />
                         <q-icon v-else name="close" color="grey" size="sm" aria-label="Não" />
