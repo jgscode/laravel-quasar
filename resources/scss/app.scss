@@ -2,3 +2,14 @@
     /* Quasar defaults to white shadows in dark mode. */
     --q-dark-shadow-color: #000;
 }
+
+// Darker background for all inputs (QInput, QSelect, ...).
+.q-field--standard .q-field__control {
+    padding: 0 12px;
+    border-radius: 4px 4px 0 0;
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.body--dark .q-field--standard .q-field__control {
+    background: rgba(0, 0, 0, 0.3);
+}
