@@ -6,7 +6,7 @@ import { quasar, transformAssetUrls } from '@quasar/vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: 'resources/js/app.ts',
+            input: 'resources/ts/app.ts',
             refresh: true,
         }),
         vue({ template: { transformAssetUrls } }),
