@@ -20,7 +20,7 @@ class LikeSearch
      * Escape char declared via ESCAPE, since SQLite and SQL Server have no
      * default one and a backslash is ambiguous in MySQL string literals.
      */
-    private const ESCAPE = '!';
+    public const ESCAPE = '!';
 
     /** @param  list<string>  $columns */
     public static function apply(Builder $query, string $search, array $columns): Builder
@@ -60,7 +60,7 @@ class LikeSearch
     }
 
     /** "[" is special only on SQL Server; escaping it is harmless elsewhere. */
-    private static function escape(string $value): string
+    public static function escape(string $value): string
     {
         return preg_replace('/[!%_\[]/', self::ESCAPE.'$0', $value);
     }

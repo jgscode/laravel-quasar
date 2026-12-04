@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Services\AdvancedFilter;
 use App\Services\LikeSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,10 +16,21 @@ class UserController extends Controller
     /** Text and integer columns matched by the list search. */
     private const SEARCHABLE_COLUMNS = ['id', 'name', 'email'];
 
+    /** Columns the advanced filter may use, with their type. */
+    private const FILTER_FIELDS = [
+        'id' => 'number',
+        'name' => 'text',
+        'email' => 'text',
+        'is_admin' => 'boolean',
+        'created_at' => 'date',
+        'updated_at' => 'date',
+    ];
+
     public function index(Request $request): JsonResponse
     {
         $params = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
+            'filter' => ['nullable', 'json', 'max:20000'],
             'sort_by' => ['nullable', 'in:id,name,email,is_admin,created_at,updated_at'],
             'descending' => ['nullable', 'boolean'],
             'offset' => ['nullable', 'integer', 'min:0'],
@@ -29,6 +41,10 @@ class UserController extends Controller
             ->when(
                 $params['search'] ?? null,
                 fn ($query, string $search) => LikeSearch::apply($query, $search, self::SEARCHABLE_COLUMNS),
+            )
+            ->when(
+                $params['filter'] ?? null,
+                fn ($query, string $filter) => AdvancedFilter::apply($query, json_decode($filter, true), self::FILTER_FIELDS),
             );
 
         // Offset window (not pages): the virtual-scroll table asks for arbitrary row ranges.
