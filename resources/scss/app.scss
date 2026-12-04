@@ -67,3 +67,12 @@
 .body--dark .q-dialog__backdrop {
     background: rgba(0, 0, 0, 0.6);
 }
+
+// Navigation drawer: a shade darker than the page.
+.q-drawer.main-drawer {
+    background: #e6eaf0;
+}
+
+.body--dark .q-drawer.main-drawer {
+    background: #0e0e0e;
+}

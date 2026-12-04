@@ -48,7 +48,7 @@ async function logout() {
             </q-toolbar>
         </q-header>
 
-        <q-drawer v-model="drawerOpen" show-if-above bordered :width="240">
+        <q-drawer v-model="drawerOpen" show-if-above elevated class="main-drawer" :width="240">
             <q-list padding>
                 <q-item clickable exact :to="{ name: 'home' }">
                     <q-item-section avatar>
