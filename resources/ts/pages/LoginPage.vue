@@ -30,7 +30,7 @@ async function submit() {
 <template>
     <q-layout>
         <q-page-container>
-            <q-page class="flex flex-center" :class="$q.dark.isActive ? 'bg-dark' : 'bg-grey-2'">
+            <q-page class="login-page flex flex-center">
                 <q-btn
                     flat
                     round
@@ -39,7 +39,7 @@ async function submit() {
                     :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
                     @click="toggleDark"
                 />
-                <q-card class="q-pa-md" style="width: 420px; max-width: 90vw">
+                <q-card class="login-card q-pa-md" style="width: 420px; max-width: 90vw">
                     <q-form @submit.prevent="submit">
                         <q-card-section>
                             <div class="text-h6">Entrar</div>

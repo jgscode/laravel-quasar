@@ -13,3 +13,47 @@
 .body--dark .q-field--standard .q-field__control {
     background: rgba(0, 0, 0, 0.3);
 }
+
+// Login background: dot grid fading toward the center, plus a soft primary glow.
+.login-page {
+    --login-bg: #eef1f6;
+    --login-dot: rgba(25, 40, 70, 0.16);
+    --login-glow: color-mix(in srgb, var(--q-primary) 14%, transparent);
+
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(60% 50% at 50% 50%, var(--login-glow), transparent 70%),
+        var(--login-bg);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(var(--login-dot) 1.2px, transparent 1.2px);
+        background-size: 24px 24px;
+        mask-image: radial-gradient(ellipse at center, transparent 15%, #000 85%);
+    }
+}
+
+.body--dark .login-page {
+    --login-bg: #0d1016;
+    --login-dot: rgba(255, 255, 255, 0.12);
+    --login-glow: color-mix(in srgb, var(--q-primary) 22%, transparent);
+}
+
+// Glass panel: translucent fill, blurred backdrop, light edge.
+.login-card {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(25, 40, 70, 0.12);
+    backdrop-filter: blur(16px) saturate(160%);
+}
+
+.body--dark .login-card {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
