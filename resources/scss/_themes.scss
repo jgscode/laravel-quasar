@@ -118,9 +118,20 @@ html[data-theme='blue'] body.body--dark {
     --q-dark-page: #0a1020;
 }
 
+// Strictly greyscale: the accent is a light grey, so every tint derived from the
+// primary (header, drawer, table head, login glow) is grey too.
 html[data-theme='black'] {
-    --q-primary: #5b8def;
+    --q-primary: #d4d4d4;
+    --q-secondary: #a3a3a3;
+    --q-accent: #bdbdbd;
     background: #000;
+
+    // Filled buttons are light grey here: dark text instead of Quasar's white.
+    .q-btn.bg-primary,
+    .q-btn.bg-secondary,
+    .q-btn.bg-accent {
+        color: #0a0a0a !important;
+    }
 
     body.body--dark {
         --q-dark: #101010;

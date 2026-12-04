@@ -15,7 +15,7 @@ export interface ThemeInfo {
 export const themes: Record<ThemeId, ThemeInfo> = {
     light: { label: 'Claro', dark: false, swatch: ['#ffffff', '#1976d2', '#1976d2'] },
     blue: { label: 'Azul', dark: true, swatch: ['#0a1020', '#12204a', '#1976d2'] },
-    black: { label: 'Preto', dark: true, swatch: ['#000000', '#101010', '#5b8def'] },
+    black: { label: 'Preto', dark: true, swatch: ['#000000', '#101010', '#d4d4d4'] },
     pale: { label: 'Pálido', dark: false, swatch: ['#f4ede1', '#ead9c3', '#a87b5a'] },
 };
 
