@@ -27,7 +27,7 @@ const columns: QTableColumn<User>[] = [
     { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
     { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
     { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true, classes: 'no-case' },
-    { name: 'is_admin', label: 'Perfil', field: 'is_admin', align: 'left', sortable: true },
+    { name: 'is_admin', label: 'Admin', field: 'is_admin', align: 'left', sortable: true },
     { name: 'created_at', label: 'Criado em', field: 'created_at', align: 'left', sortable: true },
     { name: 'updated_at', label: 'Atualizado em', field: 'updated_at', align: 'left', sortable: true },
     { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col', style: 'width: 0', headerStyle: 'width: 0', required: true },
@@ -171,7 +171,7 @@ onMounted(() => fetchWindow(visible));
                 >
                     <template #prepend><q-icon name="search" /></template>
                 </q-input>
-                <q-btn color="primary" icon="add" label="Novo usuário" no-caps @click="openForm(null)" />
+                <q-btn color="primary" icon="add" label="Novo" no-caps @click="openForm(null)" />
             </template>
 
             <template #header-cell-actions="props">
@@ -196,8 +196,8 @@ onMounted(() => fetchWindow(visible));
                 <q-td :props="cell">
                     <q-skeleton v-if="cell.row.id < 0" type="text" :width="cell.col.name === 'actions' ? '24px' : '70%'" />
                     <template v-else-if="cell.col.name === 'is_admin'">
-                        <q-badge v-if="cell.row.is_admin" color="primary">Administrador</q-badge>
-                        <span v-else class="text-grey">Usuário</span>
+                        <q-icon v-if="cell.row.is_admin" name="check" color="positive" size="sm" aria-label="Sim" />
+                        <q-icon v-else name="close" color="grey" size="sm" aria-label="Não" />
                     </template>
                     <template v-else-if="['created_at', 'updated_at'].includes(cell.col.name)">{{ formatDate(cell.row[cell.col.name as 'created_at' | 'updated_at']) }}</template>
                     <q-btn v-else-if="cell.col.name === 'actions'" flat round dense icon="more_horiz">
