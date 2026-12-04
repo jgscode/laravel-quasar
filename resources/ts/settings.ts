@@ -1,0 +1,56 @@
+import { watch } from 'vue';
+import { auth } from './stores/auth';
+
+export interface Settings {
+    font_family: 'default' | 'roboto-condensed' | 'segoe-ui';
+    text_case: 'normal' | 'uppercase' | 'lowercase' | 'capitalize';
+    font_size: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+}
+
+export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md' };
+
+export const fontFamilies: Record<Settings['font_family'], { label: string; css: string }> = {
+    default: { label: 'Padrão (Roboto)', css: '' },
+    'roboto-condensed': { label: 'Roboto Condensed', css: '"Roboto Condensed", sans-serif' },
+    'segoe-ui': { label: 'Segoe UI', css: '"Segoe UI", sans-serif' },
+};
+
+export const fontSizes: Record<Settings['font_size'], { label: string; scale: number }> = {
+    xs: { label: 'Muito pequeno', scale: 0.85 },
+    sm: { label: 'Pequeno', scale: 0.92 },
+    md: { label: 'Médio', scale: 1 },
+    lg: { label: 'Grande', scale: 1.12 },
+    xl: { label: 'Extra grande', scale: 1.25 },
+};
+
+export const textCases: Record<Settings['text_case'], string> = {
+    normal: 'Normal',
+    uppercase: 'Maiúsculo',
+    lowercase: 'Minúsculo',
+    capitalize: 'Capitalizado',
+};
+
+export function userSettings(): Settings {
+    return { ...defaultSettings, ...auth.user?.settings };
+}
+
+// Writes the settings to the document: a font-family override, a text-case
+// attribute and a size scale (all consumed by resources/scss/app.scss).
+export function applySettings(s: Settings) {
+    const root = document.documentElement;
+    const family = fontFamilies[s.font_family]?.css;
+    if (family) root.style.setProperty('--app-font-family', family);
+    else root.style.removeProperty('--app-font-family');
+    root.style.setProperty('--app-font-scale', String(fontSizes[s.font_size]?.scale ?? 1));
+    if (s.text_case === 'normal') delete root.dataset.textCase;
+    else root.dataset.textCase = s.text_case;
+}
+
+// Re-applies whenever the logged-in user (login, logout, saved settings) changes.
+export function initSettings() {
+    watch(() => auth.user?.settings, () => applySettings(userSettings()), { immediate: true, deep: true });
+}
+
+export async function saveSettings(s: Settings): Promise<void> {
+    auth.user = (await window.axios.put('/api/account/settings', s)).data;
+}

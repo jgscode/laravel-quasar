@@ -1,11 +1,13 @@
 import { reactive } from 'vue';
 import { isAxiosError } from 'axios';
+import type { Settings } from '../settings';
 
 export interface User {
     id: number;
     name: string;
     email: string;
     is_admin?: boolean;
+    settings?: Settings | null;
     created_at?: string;
 }
 

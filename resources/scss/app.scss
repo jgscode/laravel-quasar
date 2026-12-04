@@ -88,3 +88,68 @@
         linear-gradient(90deg, #141824, #0b0d12);
     color: #fff;
 }
+
+// ---- User display settings (see resources/ts/settings.ts) ----
+
+:root {
+    --app-font-scale: 1;
+}
+
+html {
+    font-size: calc(16px * var(--app-font-scale));
+}
+
+// Quasar hard-codes px sizes on these, so scale them explicitly.
+body,
+.q-btn,
+.q-field,
+.q-tab__label {
+    font-size: calc(14px * var(--app-font-scale));
+}
+
+.q-field__bottom,
+.q-table th,
+.q-table__bottom,
+.q-badge {
+    font-size: calc(12px * var(--app-font-scale));
+}
+
+.q-field__label {
+    font-size: calc(16px * var(--app-font-scale));
+}
+
+body,
+.q-btn,
+input,
+textarea,
+select {
+    font-family: var(--app-font-family, "Roboto", "-apple-system", "Helvetica Neue", Helvetica, Arial, sans-serif);
+}
+
+// Purely visual text-case; the stored values are never changed.
+@each $case in (uppercase, lowercase, capitalize) {
+    html[data-text-case='#{$case}'] {
+        &,
+        body,
+        .q-btn,
+        input,
+        textarea,
+        select {
+            text-transform: $case;
+        }
+    }
+}
+
+// Sensitive content keeps its real casing: emails, passwords, usernames and
+// anything marked with .no-case.
+html[data-text-case] {
+    .no-case,
+    input[type='email'],
+    input[type='password'],
+    input[type='url'],
+    input[autocomplete*='password'],
+    input[autocomplete='email'],
+    input[autocomplete='username'] {
+        text-transform: none;
+    }
+}

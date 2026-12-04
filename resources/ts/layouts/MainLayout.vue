@@ -3,9 +3,11 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';
+import ConfigPanel from '../components/settings/ConfigPanel.vue';
 
 const router = useRouter();
 const drawerOpen = ref(false);
+const configOpen = ref(false);
 
 async function logout() {
     await auth.logout();
@@ -19,14 +21,13 @@ async function logout() {
             <q-toolbar>
                 <q-btn flat round dense icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
-                <q-btn flat round dense :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
-                <q-btn flat no-caps icon="account_circle" label="Conta" class="q-ml-sm">
+                <q-btn flat no-caps icon="account_circle" label="Conta">
                     <q-menu>
                         <q-list style="min-width: 220px">
                             <q-item>
                                 <q-item-section>
                                     <q-item-label>{{ auth.user?.name }}</q-item-label>
-                                    <q-item-label caption>{{ auth.user?.email }}</q-item-label>
+                                    <q-item-label caption class="no-case">{{ auth.user?.email }}</q-item-label>
                                 </q-item-section>
                             </q-item>
                             <q-separator />
@@ -45,6 +46,8 @@ async function logout() {
                         </q-list>
                     </q-menu>
                 </q-btn>
+                <q-btn flat round dense class="q-ml-sm" :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
+                <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true" />
             </q-toolbar>
         </q-header>
 
@@ -65,6 +68,10 @@ async function logout() {
                 </q-item>
             </q-list>
         </q-drawer>
+
+        <q-dialog v-model="configOpen">
+            <ConfigPanel @close="configOpen = false" />
+        </q-dialog>
 
         <q-page-container>
             <router-view />

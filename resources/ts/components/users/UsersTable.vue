@@ -25,7 +25,7 @@ interface Pagination {
 
 const columns: QTableColumn<User>[] = [
     { name: 'name', label: 'Nome', field: 'name', align: 'left', sortable: true },
-    { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true },
+    { name: 'email', label: 'E-mail', field: 'email', align: 'left', sortable: true, classes: 'no-case' },
     { name: 'is_admin', label: 'Perfil', field: 'is_admin', align: 'left', sortable: true },
     { name: 'created_at', label: 'Criado em', field: 'created_at', align: 'left', sortable: true },
     { name: 'actions', label: '', field: 'id', align: 'right', classes: 'sticky-col', headerClasses: 'sticky-col' },
