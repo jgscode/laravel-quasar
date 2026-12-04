@@ -80,3 +80,11 @@
         radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 20%, transparent), transparent 70%),
         linear-gradient(180deg, #11141b, #090a0d);
 }
+
+// Header (dark mode only): deep gradient with a primary glow, matching the drawer.
+.body--dark .q-header.main-header {
+    background:
+        radial-gradient(60% 200% at 0% 0%, color-mix(in srgb, var(--q-primary) 35%, transparent), transparent 70%),
+        linear-gradient(90deg, #141824, #0b0d12);
+    color: #fff;
+}

@@ -15,7 +15,7 @@ async function logout() {
 
 <template>
     <q-layout view="hHh lpR fFf">
-        <q-header elevated>
+        <q-header elevated class="main-header">
             <q-toolbar>
                 <q-btn flat round dense icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
