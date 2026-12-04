@@ -147,6 +147,40 @@ class AccountTest extends TestCase
             ->assertJsonValidationErrors('font_family');
     }
 
+    public function test_user_can_delete_own_account_with_password(): void
+    {
+        $user = User::factory()->create();
+        $this->insertSession('mine', $user->id);
+
+        $this->actingAs($user)
+            ->deleteJson('/api/account', ['current_password' => 'wrong'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('current_password');
+        $this->assertModelExists($user);
+
+        $this->actingAs($user)
+            ->deleteJson('/api/account', ['current_password' => 'password'])
+            ->assertNoContent();
+
+        $this->assertModelMissing($user);
+        $this->assertDatabaseMissing('sessions', ['id' => 'mine']);
+    }
+
+    public function test_only_admin_cannot_delete_own_account(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->deleteJson('/api/account', ['current_password' => 'password'])
+            ->assertUnprocessable();
+        $this->assertModelExists($admin);
+
+        User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)
+            ->deleteJson('/api/account', ['current_password' => 'password'])
+            ->assertNoContent();
+    }
+
     private function insertSession(string $id, int $userId): void
     {
         DB::table('sessions')->insert([

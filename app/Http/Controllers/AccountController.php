@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class AccountController extends Controller
 {
@@ -58,6 +61,33 @@ class AccountController extends Controller
         $request->user()->update(['settings' => $data]);
 
         return response()->json($request->user());
+    }
+
+    public function destroy(Request $request): JsonResponse
+    {
+        $request->validate(['current_password' => ['required', 'current_password']]);
+
+        $user = $request->user();
+
+        // Never leave the app without an administrator.
+        if ($user->is_admin && User::where('is_admin', true)->count() === 1) {
+            throw ValidationException::withMessages([
+                'current_password' => 'Você é o único administrador e não pode excluir a própria conta.',
+            ]);
+        }
+
+        // Log out first: it rotates the remember token with save(), which
+        // would re-insert the user if it ran after delete().
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        DB::transaction(function () use ($user) {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            $user->delete();
+        });
+
+        return response()->json(status: 204);
     }
 
     public function sessions(Request $request): JsonResponse

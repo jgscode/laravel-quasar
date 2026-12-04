@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import ProfileSection from '../components/account/ProfileSection.vue';
 import EmailSection from '../components/account/EmailSection.vue';
 import PasswordSection from '../components/account/PasswordSection.vue';
+import DeleteAccountSection from '../components/account/DeleteAccountSection.vue';
 import SessionsList from '../components/account/SessionsList.vue';
 
 const sessionsOpen = ref(false);
@@ -26,6 +27,8 @@ const sessionsOpen = ref(false);
                     <q-btn outline color="primary" icon="devices" label="Gerenciar sessões" @click="sessionsOpen = true" />
                 </q-card-actions>
             </q-card>
+
+            <DeleteAccountSection />
         </div>
 
         <q-dialog v-model="sessionsOpen">
