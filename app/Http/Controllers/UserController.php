@@ -7,11 +7,13 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
+    /** Text and integer columns matched by the list search. */
+    private const SEARCHABLE_COLUMNS = ['id', 'name', 'email'];
+
     public function index(Request $request): JsonResponse
     {
         $params = $request->validate([
@@ -25,7 +27,7 @@ class UserController extends Controller
         $query = User::query()
             ->when($params['search'] ?? null, function ($query, string $search) {
                 $query->where(function ($q) use ($search) {
-                    foreach ($this->searchableColumns() as $column) {
+                    foreach (self::SEARCHABLE_COLUMNS as $column) {
                         $q->orWhere($column, 'like', "%{$search}%");
                     }
                 });
@@ -41,18 +43,6 @@ class UserController extends Controller
                 ->limit($params['limit'] ?? 50)
                 ->get(),
         ]);
-    }
-
-    /**
-     * Every column of the table that the model does not hide.
-     *
-     * @return list<string>
-     */
-    private function searchableColumns(): array
-    {
-        $user = new User;
-
-        return array_values(array_diff(Schema::getColumnListing($user->getTable()), $user->getHidden()));
     }
 
     public function store(UserRequest $request): JsonResponse
