@@ -70,6 +70,29 @@ $themes: (
         login-card-shadow: '0 8px 32px rgba(0, 0, 0, 0.8)',
         login-card-radius: '16px',
     ),
+    // Based on the VS Code "2026 Dark" theme: #121314 page, #191A1B bars, #202122 floating
+    // layers, hairline #2A2B2C borders and a muted teal-blue accent.
+    code: (
+        radius: '6px',
+        bar: '#191a1b',
+        bar-fg: '#bfbfbf',
+        drawer: '#191a1b',
+        row-odd: '#121314',
+        row-even: '#161718',
+        row-head: '#191a1b',
+        field-bg: 'rgba(255, 255, 255, 0.05)',
+        sep: '#2a2b2c',
+        tip-bg: '#202122',
+        tip-fg: '#bfbfbf',
+        backdrop: 'rgba(0, 0, 0, 0.55)',
+        login-bg: '#121314',
+        login-dot: 'rgba(255, 255, 255, 0.07)',
+        login-glow: 'rgba(41, 122, 160, 0.14)',
+        login-card-bg: 'rgba(25, 26, 27, 0.85)',
+        login-card-border: '1px solid #2a2b2c',
+        login-card-shadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+        login-card-radius: '10px',
+    ),
     // Warm paper tones: cream, sand and café-au-lait brown, with a touch of new-leaf green.
     // Soft on purpose: no borders, no shadows, layers told apart by background colour only,
     // low contrast.
@@ -142,6 +165,81 @@ html[data-theme='black'] {
     .q-menu,
     .q-dialog .q-card {
         background: #1a1a1a;
+    }
+}
+
+// VS Code look: flat surfaces told apart by a 1px #2A2B2C border, no shadows except on
+// floating layers.
+html[data-theme='code'] {
+    --q-primary: #297aa0;
+    --q-secondary: #307e9f;
+    --q-accent: #48a0c7;
+    --q-info: #3994bc;
+    --q-positive: #73c991;
+    --q-negative: #f48771;
+    --q-warning: #cca700;
+
+    background: #121314;
+    scrollbar-color: rgba(168, 169, 170, 0.45) transparent;
+
+    body.body--dark {
+        --q-dark: #191a1b;
+        --q-dark-page: #121314;
+        color: #bfbfbf;
+    }
+
+    ::selection {
+        background: #276782;
+    }
+
+    .q-card,
+    .q-table__card {
+        color: #bfbfbf;
+        border: 1px solid #2a2b2c;
+        box-shadow: none;
+    }
+
+    .q-menu,
+    .q-dialog .q-card {
+        background: #202122;
+        border: 1px solid #2a2b2c;
+        box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.36);
+    }
+
+    .q-header {
+        border-bottom: 1px solid #2a2b2c;
+    }
+
+    .q-header,
+    .q-drawer,
+    .q-drawer--elevated {
+        box-shadow: none !important;
+    }
+
+    .q-layout__shadow:after {
+        box-shadow: none;
+    }
+
+    .main-drawer {
+        border-right: 1px solid #2a2b2c;
+    }
+
+    .q-separator {
+        background: #2a2b2c;
+    }
+
+    // The filled-button blue is too dark for text on #121314: links and outlines use the
+    // brighter link colour, as VS Code does.
+    .text-primary,
+    .q-item--active {
+        color: #48a0c7 !important;
+    }
+
+    .text-grey,
+    .q-field__label,
+    .q-field__marginal,
+    .q-field__bottom {
+        color: #8c8c8c !important;
     }
 }
 

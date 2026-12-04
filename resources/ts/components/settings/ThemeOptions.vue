@@ -5,9 +5,9 @@ const model = defineModel<ThemeChoice>({ required: true });
 
 const choices = Object.keys(themeChoiceLabels) as ThemeChoice[];
 
-// "Automático" shows the light and black halves side by side.
+// "Automático" shows the light and dark halves side by side.
 const swatch = (c: ThemeChoice) => {
-    const [a, b] = c === 'auto' ? [themes.light.swatch, themes.black.swatch] : [themes[c].swatch, themes[c].swatch];
+    const [a, b] = c === 'auto' ? [themes.light.swatch, themes.code.swatch] : [themes[c].swatch, themes[c].swatch];
     return { '--sw-page-a': a[0], '--sw-bar-a': a[1], '--sw-page-b': b[0], '--sw-bar-b': b[1], '--sw-accent': (c === 'auto' ? themes.light : themes[c]).swatch[2] };
 };
 </script>

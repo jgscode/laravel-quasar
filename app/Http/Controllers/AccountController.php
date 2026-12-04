@@ -56,7 +56,7 @@ class AccountController extends Controller
             'font_family' => ['required', Rule::in(['default', 'roboto-condensed', 'segoe-ui'])],
             'text_case' => ['required', Rule::in(['normal', 'uppercase', 'lowercase', 'capitalize'])],
             'font_size' => ['required', Rule::in(['xs', 'sm', 'md', 'lg', 'xl'])],
-            'theme' => ['sometimes', Rule::in(['auto', 'light', 'black', 'blue', 'pale'])],
+            'theme' => ['sometimes', Rule::in(['auto', 'light', 'black', 'blue', 'pale', 'code'])],
         ]);
 
         $user = $request->user();

@@ -10,9 +10,11 @@
         (function () {
             var t = localStorage.getItem('theme');
             var dark = matchMedia('(prefers-color-scheme: dark)').matches;
-            if (!/^(light|black|blue|pale)$/.test(t)) {
-                var legacy = localStorage.getItem('dark');
-                t = legacy === 'true' ? 'black' : legacy === 'false' ? 'light' : dark ? 'black' : 'light';
+            if (t === 'auto') {
+                t = dark ? 'code' : 'light';
+            } else if (!/^(light|black|blue|pale|code)$/.test(t)) {
+                // No choice yet: the default theme ("Escuro"), or the old dark switch if it was set.
+                t = localStorage.getItem('dark') === 'false' ? 'light' : 'code';
             }
             document.documentElement.dataset.theme = t;
         })();

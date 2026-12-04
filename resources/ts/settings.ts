@@ -1,6 +1,6 @@
 import { watch } from 'vue';
 import { auth } from './stores/auth';
-import { applyTheme, cachedTheme, cacheTheme, type ThemeChoice } from './themes';
+import { applyTheme, cachedTheme, cacheTheme, DEFAULT_THEME, type ThemeChoice } from './themes';
 
 export interface Settings {
     font_family: 'default' | 'roboto-condensed' | 'segoe-ui';
@@ -11,7 +11,7 @@ export interface Settings {
     columns?: Record<string, string[]>;
 }
 
-export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md', theme: 'auto' };
+export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md', theme: DEFAULT_THEME };
 
 export const fontFamilies: Record<Settings['font_family'], { label: string; css: string }> = {
     default: { label: 'Padrão (Roboto)', css: '' },
