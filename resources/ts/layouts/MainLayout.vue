@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { auth } from '../stores/auth';
 import { toggleDark } from '../theme';
 
 const router = useRouter();
+const drawerOpen = ref(false);
 
 async function logout() {
     await auth.logout();
@@ -15,6 +17,7 @@ async function logout() {
     <q-layout view="hHh lpR fFf">
         <q-header elevated>
             <q-toolbar>
+                <q-btn flat round dense icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
                 <q-btn flat round dense :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
                 <q-btn flat no-caps icon="account_circle" label="Conta" class="q-ml-sm">
@@ -44,6 +47,24 @@ async function logout() {
                 </q-btn>
             </q-toolbar>
         </q-header>
+
+        <q-drawer v-model="drawerOpen" show-if-above bordered :width="240">
+            <q-list padding>
+                <q-item clickable exact :to="{ name: 'home' }">
+                    <q-item-section avatar>
+                        <q-icon name="home" />
+                    </q-item-section>
+                    <q-item-section>Início</q-item-section>
+                </q-item>
+
+                <q-item v-if="auth.user?.is_admin" clickable :to="{ name: 'users' }">
+                    <q-item-section avatar>
+                        <q-icon name="group" />
+                    </q-item-section>
+                    <q-item-section>Usuários</q-item-section>
+                </q-item>
+            </q-list>
+        </q-drawer>
 
         <q-page-container>
             <router-view />
