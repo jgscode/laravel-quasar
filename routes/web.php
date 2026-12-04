@@ -13,6 +13,7 @@ Route::prefix('api')->group(function () {
 
     Route::prefix('account')->middleware('auth')->group(function () {
         Route::put('/profile', [AccountController::class, 'updateProfile']);
+        Route::put('/settings', [AccountController::class, 'updateSettings']);
         Route::put('/email', [AccountController::class, 'updateEmail'])->middleware('throttle:6,1');
         Route::put('/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
 

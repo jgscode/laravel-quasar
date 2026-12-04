@@ -126,6 +126,27 @@ class AccountTest extends TestCase
         $this->assertDatabaseHas('sessions', ['id' => 'theirs']);
     }
 
+    public function test_user_can_save_settings(): void
+    {
+        $user = User::factory()->create();
+        $settings = ['font_family' => 'segoe-ui', 'text_case' => 'uppercase', 'font_size' => 'lg'];
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', $settings)
+            ->assertOk()
+            ->assertJsonPath('settings.font_size', 'lg');
+
+        $this->assertSame($settings, $user->fresh()->settings);
+    }
+
+    public function test_settings_reject_unknown_values(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->putJson('/api/account/settings', ['font_family' => 'comic', 'text_case' => 'normal', 'font_size' => 'md'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('font_family');
+    }
+
     private function insertSession(string $id, int $userId): void
     {
         DB::table('sessions')->insert([

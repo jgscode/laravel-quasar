@@ -47,6 +47,19 @@ class AccountController extends Controller
         return response()->json(status: 204);
     }
 
+    public function updateSettings(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'font_family' => ['required', Rule::in(['default', 'roboto-condensed', 'segoe-ui'])],
+            'text_case' => ['required', Rule::in(['normal', 'uppercase', 'lowercase', 'capitalize'])],
+            'font_size' => ['required', Rule::in(['xs', 'sm', 'md', 'lg', 'xl'])],
+        ]);
+
+        $request->user()->update(['settings' => $data]);
+
+        return response()->json($request->user());
+    }
+
     public function sessions(Request $request): JsonResponse
     {
         $current = $request->session()->getId();
