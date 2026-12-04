@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { auth } from '../stores/auth';
+import { toggleDark } from '../theme';
 
 const router = useRouter();
 
@@ -16,7 +17,7 @@ async function logout() {
             <q-toolbar>
                 <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
                 <span class="q-mr-sm gt-xs">{{ auth.user?.name }}</span>
-                <q-btn flat round dense icon="dark_mode" @click="$q.dark.toggle()" />
+                <q-btn flat round dense :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark" />
                 <q-btn flat round dense icon="logout" @click="logout">
                     <q-tooltip>Sair</q-tooltip>
                 </q-btn>

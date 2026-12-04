@@ -1,0 +1,4 @@
+:root {
+    /* Quasar defaults to white shadows in dark mode. */
+    --q-dark-shadow-color: #000;
+}

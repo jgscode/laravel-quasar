@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { auth } from '../stores/auth';
+import { toggleDark } from '../theme';
 
 const router = useRouter();
 const form = reactive({ email: '', password: '', remember: false });
@@ -27,8 +28,16 @@ async function submit() {
 <template>
     <q-layout>
         <q-page-container>
-            <q-page class="flex flex-center bg-grey-2">
-                <q-card style="width: 360px; max-width: 90vw">
+            <q-page class="flex flex-center" :class="$q.dark.isActive ? 'bg-dark' : 'bg-grey-2'">
+                <q-btn
+                    flat
+                    round
+                    dense
+                    class="fixed-top-right q-ma-md"
+                    :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+                    @click="toggleDark"
+                />
+                <q-card class="q-pa-md" style="width: 420px; max-width: 90vw">
                     <q-form @submit.prevent="submit">
                         <q-card-section>
                             <div class="text-h6">Entrar</div>
@@ -55,7 +64,7 @@ async function submit() {
                         </q-card-section>
 
                         <q-card-actions class="q-pa-md">
-                            <q-btn type="submit" color="primary" label="Entrar" class="full-width" :loading="loading" />
+                            <q-btn type="submit" color="primary" label="Entrar" class="full-width" style="min-height: 56px" :loading="loading" />
                         </q-card-actions>
                     </q-form>
                 </q-card>
