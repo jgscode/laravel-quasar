@@ -1,106 +1,74 @@
+// Theme tokens (--t-*) and per-theme Quasar overrides.
+@use 'themes';
+
 :root {
     /* Quasar defaults to white shadows in dark mode. */
     --q-dark-shadow-color: #000;
 }
 
-// Dark mode palette: deep navy blue instead of Quasar's neutral grays.
-// --q-dark paints surfaces (dialogs, menus, cards, tables, forms); --q-dark-page the page.
-body.body--dark {
-    --q-dark: #131c30;
-    --q-dark-page: #0a1020;
+// Rounded corners follow the theme.
+.q-card,
+.q-menu,
+.q-table__card,
+.q-dialog__inner > div {
+    border-radius: var(--t-radius);
 }
 
 // Darker background for all inputs (QInput, QSelect, ...).
 .q-field--standard .q-field__control {
     padding: 0 12px;
-    border-radius: 4px 4px 0 0;
-    background: rgba(0, 0, 0, 0.06);
-}
-
-.body--dark .q-field--standard .q-field__control {
-    background: rgba(0, 0, 0, 0.3);
+    border-radius: var(--t-radius) var(--t-radius) 0 0;
+    background: var(--t-field-bg);
 }
 
 // Login background: dot grid fading toward the center, plus a soft primary glow.
 .login-page {
-    --login-bg: #eef1f6;
-    --login-dot: rgba(25, 40, 70, 0.16);
-    --login-glow: color-mix(in srgb, var(--q-primary) 14%, transparent);
-
     position: relative;
     isolation: isolate;
     background:
-        radial-gradient(60% 50% at 50% 50%, var(--login-glow), transparent 70%),
-        var(--login-bg);
+        radial-gradient(60% 50% at 50% 50%, var(--t-login-glow), transparent 70%),
+        var(--t-login-bg);
 
     &::before {
         content: '';
         position: absolute;
         inset: 0;
         z-index: -1;
-        background-image: radial-gradient(var(--login-dot) 1.2px, transparent 1.2px);
+        background-image: radial-gradient(var(--t-login-dot) 1.2px, transparent 1.2px);
         background-size: 24px 24px;
         mask-image: radial-gradient(ellipse at center, transparent 15%, #000 85%);
     }
 }
 
-.body--dark .login-page {
-    --login-bg: #0a1020;
-    --login-dot: rgba(255, 255, 255, 0.12);
-    --login-glow: color-mix(in srgb, var(--q-primary) 22%, transparent);
-}
-
 // Glass panel: translucent fill, blurred backdrop, light edge.
 .login-card {
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(25, 40, 70, 0.12);
+    background: var(--t-login-card-bg);
+    border: var(--t-login-card-border);
+    border-radius: var(--t-login-card-radius);
+    box-shadow: var(--t-login-card-shadow);
     backdrop-filter: blur(16px) saturate(160%);
 }
 
-.body--dark .login-card {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-}
-
-// Dialog backdrop: blurred, lightened in light mode and darkened in dark mode.
+// Dialog backdrop: blurred, tinted by the theme.
 .q-dialog__backdrop {
-    background: rgba(255, 255, 255, 0.45);
+    background: var(--t-backdrop);
     backdrop-filter: blur(6px);
 }
 
-.body--dark .q-dialog__backdrop {
-    background: rgba(0, 0, 0, 0.6);
-}
-
-// Tooltips: pale yellow with black text, readable in both light and dark mode.
 .q-tooltip {
-    background: #fff9c4; // Quasar yellow-2
-    color: #000;
+    background: var(--t-tip-bg);
+    color: var(--t-tip-fg);
     font-size: 0.875rem;
 }
 
-// Navigation drawer: soft gradient with a faint primary glow, a shade darker than the page.
+// Navigation drawer: a shade darker than the page.
 .q-drawer__content.main-drawer {
-    background:
-        radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 12%, transparent), transparent 70%),
-        linear-gradient(180deg, #eef1f6, #dfe5ed);
+    background: var(--t-drawer);
 }
 
-.body--dark .q-drawer__content.main-drawer {
-    background:
-        radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 20%, transparent), transparent 70%),
-        linear-gradient(180deg, #0f1730, #080d1a);
-}
-
-// Header (dark mode only): deep gradient with a primary glow, matching the drawer.
-.body--dark .q-header.main-header {
-    background:
-        radial-gradient(60% 200% at 0% 0%, color-mix(in srgb, var(--q-primary) 35%, transparent), transparent 70%),
-        linear-gradient(90deg, #12204a, #0a1020);
-    color: #fff;
+.q-header.main-header {
+    background: var(--t-bar);
+    color: var(--t-bar-fg);
 }
 
 // ---- User display settings (see resources/ts/settings.ts) ----

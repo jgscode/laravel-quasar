@@ -323,10 +323,10 @@ onMounted(() => fetchWindow(visible));
 
 <style lang="scss" scoped>
 .users-table__table {
-    // Blue-tinted neutrals matching the drawer/header gradients.
-    --row-odd: #f8f9fc;
-    --row-even: #eef1f7;
-    --row-head: color-mix(in srgb, var(--q-primary) 10%, rgb(223 229 237 / 0.65));
+    // Row colours come from the active theme (resources/scss/_themes.scss).
+    --row-odd: var(--t-row-odd);
+    --row-even: var(--t-row-even);
+    --row-head: var(--t-row-head);
 
     background: var(--row-odd);
 
@@ -373,9 +373,4 @@ onMounted(() => fetchWindow(visible));
     }
 }
 
-.body--dark .users-table__table {
-    --row-odd: #10131a;
-    --row-even: #161a24;
-    --row-head: color-mix(in srgb, var(--q-primary) 18%, rgb(20 24 36 / 0.65));
-}
 </style>

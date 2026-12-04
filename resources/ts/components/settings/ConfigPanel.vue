@@ -12,6 +12,7 @@ import {
     userSettings,
     type Settings,
 } from '../../settings';
+import ThemeOptions from './ThemeOptions.vue';
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -50,7 +51,10 @@ onUnmounted(() => applySettings(userSettings()));
             </q-card-section>
 
             <q-card-section class="q-gutter-y-md">
-                <div class="text-subtitle2 text-grey">Fonte</div>
+                <div class="text-subtitle2 text-grey">Tema</div>
+                <ThemeOptions v-model="form.theme" />
+
+                <div class="text-subtitle2 text-grey q-pt-sm">Fonte</div>
                 <q-select
                     v-model="form.font_family"
                     :options="options(fontFamilies)"

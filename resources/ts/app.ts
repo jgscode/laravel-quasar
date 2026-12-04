@@ -11,13 +11,14 @@ import '../scss/app.scss';
 import './bootstrap';
 import App from './App.vue';
 import router from './router';
-import { initTheme } from './theme';
+import { initTheme } from './themes';
 import { initSettings } from './settings';
 
-createApp(App)
+const app = createApp(App)
     .use(Quasar, { plugins: { Notify, Dialog }, lang: quasarLang })
-    .use(router)
-    .mount('#app');
+    .use(router);
 
+// Before mounting, so the first render already has the right theme.
 initTheme();
+app.mount('#app');
 initSettings();

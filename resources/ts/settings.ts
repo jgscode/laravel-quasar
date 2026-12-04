@@ -1,15 +1,17 @@
 import { watch } from 'vue';
 import { auth } from './stores/auth';
+import { applyTheme, cachedTheme, cacheTheme, type ThemeChoice } from './themes';
 
 export interface Settings {
     font_family: 'default' | 'roboto-condensed' | 'segoe-ui';
     text_case: 'normal' | 'uppercase' | 'lowercase' | 'capitalize';
     font_size: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    theme: ThemeChoice;
     // Visible table columns per resource (e.g. `users`); absent means all.
     columns?: Record<string, string[]>;
 }
 
-export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md' };
+export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md', theme: 'auto' };
 
 export const fontFamilies: Record<Settings['font_family'], { label: string; css: string }> = {
     default: { label: 'Padrão (Roboto)', css: '' },
@@ -33,7 +35,8 @@ export const textCases: Record<Settings['text_case'], string> = {
 };
 
 export function userSettings(): Settings {
-    return { ...defaultSettings, ...auth.user?.settings };
+    // Accounts saved before themes existed keep the choice cached on this browser.
+    return { ...defaultSettings, theme: cachedTheme(), ...auth.user?.settings };
 }
 
 // Writes the settings to the document: a font-family override, a text-case
@@ -46,11 +49,21 @@ export function applySettings(s: Settings) {
     root.style.setProperty('--app-font-scale', String(fontSizes[s.font_size]?.scale ?? 1));
     if (s.text_case === 'normal') delete root.dataset.textCase;
     else root.dataset.textCase = s.text_case;
+    applyTheme(s.theme);
 }
 
 // Re-applies whenever the logged-in user (login, logout, saved settings) changes.
 export function initSettings() {
-    watch(() => auth.user?.settings, () => applySettings(userSettings()), { immediate: true, deep: true });
+    watch(
+        () => auth.user?.settings,
+        () => {
+            const s = userSettings();
+            applySettings(s);
+            // Only a saved choice is remembered; a ConfigPanel preview never gets here.
+            if (auth.user) cacheTheme(s.theme);
+        },
+        { immediate: true, deep: true },
+    );
 }
 
 export function savedColumns(resource: string): string[] | undefined {

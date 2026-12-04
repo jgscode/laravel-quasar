@@ -1,0 +1,232 @@
+// Visual themes (see resources/ts/themes.ts). Each theme is a set of --t-* tokens
+// that app.scss and the components read. `light` is the default (:root).
+//
+// Beyond the tokens, a theme may also restyle Quasar itself (blocks below the map):
+// `blue` and `black` are dark bases, `light` and `pale` are light bases.
+
+$themes: (
+    light: (
+        radius: '4px',
+        bar: 'var(--q-primary)',
+        bar-fg: '#fff',
+        drawer: 'radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 12%, transparent), transparent 70%), linear-gradient(180deg, #eef1f6, #dfe5ed)',
+        row-odd: '#f8f9fc',
+        row-even: '#eef1f7',
+        row-head: 'color-mix(in srgb, var(--q-primary) 10%, rgb(223 229 237 / 0.65))',
+        field-bg: 'rgba(0, 0, 0, 0.06)',
+        sep: 'rgba(0, 0, 0, 0.12)',
+        tip-bg: '#fff9c4',
+        tip-fg: '#000',
+        backdrop: 'rgba(255, 255, 255, 0.45)',
+        login-bg: '#eef1f6',
+        login-dot: 'rgba(25, 40, 70, 0.16)',
+        login-glow: 'color-mix(in srgb, var(--q-primary) 14%, transparent)',
+        login-card-bg: 'rgba(255, 255, 255, 0.55)',
+        login-card-border: '1px solid rgba(255, 255, 255, 0.7)',
+        login-card-shadow: '0 8px 32px rgba(25, 40, 70, 0.12)',
+        login-card-radius: '16px',
+    ),
+    // The navy dark theme the app always had.
+    blue: (
+        radius: '4px',
+        bar: 'radial-gradient(60% 200% at 0% 0%, color-mix(in srgb, var(--q-primary) 35%, transparent), transparent 70%), linear-gradient(90deg, #12204a, #0a1020)',
+        bar-fg: '#fff',
+        drawer: 'radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 20%, transparent), transparent 70%), linear-gradient(180deg, #0f1730, #080d1a)',
+        row-odd: '#10131a',
+        row-even: '#161a24',
+        row-head: 'color-mix(in srgb, var(--q-primary) 18%, rgb(20 24 36 / 0.65))',
+        field-bg: 'rgba(0, 0, 0, 0.3)',
+        sep: 'rgba(255, 255, 255, 0.28)',
+        tip-bg: '#fff9c4',
+        tip-fg: '#000',
+        backdrop: 'rgba(0, 0, 0, 0.6)',
+        login-bg: '#0a1020',
+        login-dot: 'rgba(255, 255, 255, 0.12)',
+        login-glow: 'color-mix(in srgb, var(--q-primary) 22%, transparent)',
+        login-card-bg: 'rgba(255, 255, 255, 0.06)',
+        login-card-border: '1px solid rgba(255, 255, 255, 0.12)',
+        login-card-shadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+        login-card-radius: '16px',
+    ),
+    // True black for OLED: the page is #000 and each layer above it is a little lighter.
+    black: (
+        radius: '8px',
+        bar: 'radial-gradient(60% 200% at 0% 0%, color-mix(in srgb, var(--q-primary) 26%, transparent), transparent 70%), linear-gradient(90deg, #0b0b0b, #000)',
+        bar-fg: '#f2f2f2',
+        drawer: 'radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--q-primary) 14%, transparent), transparent 70%), linear-gradient(180deg, #080808, #000)',
+        row-odd: '#050505',
+        row-even: '#0f0f0f',
+        row-head: 'color-mix(in srgb, var(--q-primary) 14%, rgb(0 0 0 / 0.78))',
+        field-bg: 'rgba(255, 255, 255, 0.07)',
+        sep: 'rgba(255, 255, 255, 0.14)',
+        tip-bg: '#262626',
+        tip-fg: '#f0f0f0',
+        backdrop: 'rgba(0, 0, 0, 0.72)',
+        login-bg: '#000',
+        login-dot: 'rgba(255, 255, 255, 0.1)',
+        login-glow: 'color-mix(in srgb, var(--q-primary) 16%, transparent)',
+        login-card-bg: 'rgba(255, 255, 255, 0.05)',
+        login-card-border: '1px solid rgba(255, 255, 255, 0.1)',
+        login-card-shadow: '0 8px 32px rgba(0, 0, 0, 0.8)',
+        login-card-radius: '16px',
+    ),
+    // Warm paper tones: cream, sand and café-au-lait brown, with a touch of new-leaf green.
+    // Soft on purpose: no borders, no shadows, layers told apart by background colour only,
+    // low contrast.
+    pale: (
+        radius: '14px',
+        bar: 'radial-gradient(60% 220% at 0% 0%, rgba(255, 255, 255, 0.55), transparent 70%), linear-gradient(90deg, #ead9c3, #e2cdb3)',
+        bar-fg: '#5b4636',
+        drawer: 'radial-gradient(120% 40% at 0% 0%, rgba(222, 197, 165, 0.5), transparent 70%), linear-gradient(180deg, #efe4d3, #ebdfcc)',
+        row-odd: '#faf4ea',
+        row-even: '#f3eadc',
+        row-head: 'rgb(231 215 193 / 0.85)',
+        field-bg: 'rgba(107, 84, 68, 0.07)',
+        sep: 'transparent',
+        tip-bg: '#6b5444',
+        tip-fg: '#fbf6ee',
+        backdrop: 'rgba(244, 237, 225, 0.6)',
+        login-bg: '#f4ede1',
+        login-dot: 'rgba(168, 123, 90, 0.22)',
+        login-glow: 'rgba(224, 202, 172, 0.7)',
+        login-card-bg: 'rgba(255, 250, 243, 0.85)',
+        login-card-border: 'none',
+        login-card-shadow: '0 18px 50px rgba(120, 85, 60, 0.12)',
+        login-card-radius: '24px',
+    ),
+);
+
+@each $name, $tokens in $themes {
+    $selector: "html[data-theme='#{$name}']";
+    @if $name == 'light' {
+        $selector: ":root, #{$selector}";
+    }
+
+    #{$selector} {
+        @each $key, $value in $tokens {
+            --t-#{$key}: #{$value};
+        }
+    }
+}
+
+// ---- Quasar-level overrides ----
+
+// Dark base colours: --q-dark paints surfaces (dialogs, menus, cards, tables, forms),
+// --q-dark-page the page.
+html[data-theme='blue'] body.body--dark {
+    --q-dark: #131c30;
+    --q-dark-page: #0a1020;
+}
+
+html[data-theme='black'] {
+    --q-primary: #5b8def;
+    background: #000;
+
+    body.body--dark {
+        --q-dark: #101010;
+        --q-dark-page: #000;
+    }
+
+    // One step above cards: menus and dialogs.
+    .q-menu,
+    .q-dialog .q-card {
+        background: #1a1a1a;
+    }
+}
+
+html[data-theme='pale'] {
+    --q-primary: #a87b5a;
+    --q-secondary: #8a9a78;
+    --q-accent: #c99a6b;
+    --q-positive: #86a96f;
+    --q-negative: #c4635a;
+    --q-info: #6f9fb3;
+    --q-warning: #dba35a;
+
+    background: #f4ede1;
+
+    body {
+        background: #f4ede1;
+        color: #5b4636;
+    }
+
+    .q-card,
+    .q-table__card {
+        background: #fbf6ee;
+        color: #5b4636;
+        box-shadow: none;
+    }
+
+    // Floating layers are the lightest, with a faint warm halo instead of an edge.
+    .q-menu,
+    .q-dialog .q-card {
+        background: #fffaf2;
+        color: #5b4636;
+        box-shadow: 0 12px 36px rgba(120, 85, 60, 0.14);
+    }
+
+    .q-header,
+    .q-drawer,
+    .q-drawer--elevated {
+        box-shadow: none !important;
+    }
+
+    // Quasar draws the header/drawer edge shadow on a separate element.
+    .q-layout__shadow:after {
+        box-shadow: none;
+    }
+
+    // Navigation: the active entry is a soft rounded pill, not a bare coloured label.
+    .main-drawer .q-item {
+        margin: 2px 12px;
+        border-radius: 12px;
+    }
+
+    .main-drawer .q-item--active {
+        background: rgba(168, 123, 90, 0.18);
+    }
+
+    .q-separator {
+        background: transparent;
+    }
+
+    // Segmented controls (ConfigPanel) have a hard 1px frame of their own.
+    .config-toggle {
+        border-color: transparent;
+        background: rgba(107, 84, 68, 0.07);
+    }
+
+    .q-table th,
+    .q-table td,
+    .q-table thead,
+    .q-table tr {
+        border-color: transparent;
+    }
+
+    // Fields are told apart by their tint only: no underline.
+    .q-field--standard .q-field__control:before,
+    .q-field--standard:hover .q-field__control:before {
+        border-color: transparent !important;
+    }
+
+    .q-field__native,
+    .q-field__input,
+    .q-field__prefix,
+    .q-field__suffix {
+        color: #5b4636;
+    }
+
+    .q-field__label,
+    .q-field__marginal,
+    .q-field__bottom {
+        color: #9a8470;
+    }
+
+    .text-grey {
+        color: #a08c78 !important;
+    }
+
+    .q-tooltip {
+        border-radius: 8px;
+    }
+}

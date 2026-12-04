@@ -139,6 +139,22 @@ class AccountTest extends TestCase
         $this->assertSame($settings, $user->fresh()->settings);
     }
 
+    public function test_user_can_save_theme(): void
+    {
+        $user = User::factory()->create();
+        $base = ['font_family' => 'default', 'text_case' => 'normal', 'font_size' => 'md'];
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', [...$base, 'theme' => 'pale'])
+            ->assertOk()
+            ->assertJsonPath('settings.theme', 'pale');
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', [...$base, 'theme' => 'neon'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('theme');
+    }
+
     public function test_user_can_save_visible_columns_per_resource(): void
     {
         $user = User::factory()->create();

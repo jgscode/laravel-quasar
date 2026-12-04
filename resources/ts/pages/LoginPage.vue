@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import { isAxiosError } from 'axios';
 import { Notify } from 'quasar';
 import { auth } from '../stores/auth';
-import { toggleDark } from '../theme';
+import ThemePicker from '../components/settings/ThemePicker.vue';
 import { passkeyErrorMessage, passkeysSupported } from '../webauthn';
 
 const router = useRouter();
@@ -54,14 +54,7 @@ async function submitPasskey() {
     <q-layout>
         <q-page-container>
             <q-page class="login-page flex flex-center">
-                <q-btn
-                    flat
-                    round
-                    dense
-                    class="fixed-top-right q-ma-md"
-                    :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
-                    @click="toggleDark"
-                />
+                <ThemePicker class="fixed-top-right q-ma-md" />
                 <q-card class="login-card q-pa-md" style="width: 420px; max-width: 90vw">
                     <q-form @submit.prevent="submit">
                         <q-card-section>

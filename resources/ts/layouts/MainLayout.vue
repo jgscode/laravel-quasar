@@ -3,8 +3,8 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Dialog } from 'quasar';
 import { auth } from '../stores/auth';
-import { toggleDark } from '../theme';
 import ConfigPanel from '../components/settings/ConfigPanel.vue';
+import ThemePicker from '../components/settings/ThemePicker.vue';
 
 const router = useRouter();
 const drawerOpen = ref(false);
@@ -50,21 +50,7 @@ function logout() {
                         </q-list>
                     </q-menu>
                 </q-btn>
-                <q-btn
-                    flat
-                    round
-                    dense
-                    class="q-ml-sm"
-                    :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
-                    :aria-label="$q.dark.isActive ? 'Mudar para tema claro' : 'Mudar para tema escuro'"
-                    @click="toggleDark"
-                >
-                    <q-tooltip>
-                        <span :class="{ 'text-weight-bold': !$q.dark.isActive }">Claro</span>
-                        |
-                        <span :class="{ 'text-weight-bold': $q.dark.isActive }">Escuro</span>
-                    </q-tooltip>
-                </q-btn>
+                <ThemePicker class="q-ml-sm" />
                 <q-btn flat round dense class="q-ml-sm" icon="settings" aria-label="Configurações" @click="configOpen = true">
                     <q-tooltip>Configurações</q-tooltip>
                 </q-btn>
