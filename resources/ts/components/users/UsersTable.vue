@@ -234,12 +234,10 @@ onMounted(() => fetchWindow(visible));
                     no-caps
                     color="primary"
                     icon="filter_alt"
-                    label="Filtro"
-                    class="q-px-sm"
-                    aria-label="Filtro avançado"
+                    aria-label="Filtro"
                     @click="openFilter"
                 >
-                    <q-tooltip>Filtro avançado</q-tooltip>
+                    <q-tooltip>Filtro</q-tooltip>
                 </q-btn>
             </template>
 
