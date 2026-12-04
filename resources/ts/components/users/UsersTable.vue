@@ -165,7 +165,7 @@ onMounted(() => fetchWindow(visible));
                     v-model="search"
                     dense
                     debounce="400"
-                    placeholder="Buscar por nome ou e-mail"
+                    placeholder="Buscar por ID, nome ou e-mail (?? = curinga)"
                     style="min-width: 260px"
                     class="q-mr-md"
                 >
