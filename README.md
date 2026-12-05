@@ -1,58 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel + Quasar
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 13 API with a Quasar (Vue 3 + TypeScript) single-page app, built around **user management and role-based permissions**. It is meant as a solid starting point for back-office applications: authentication, account security, a searchable users table and a permissions system driven by the application's own routes.
 
-## About Laravel
+The UI is in Brazilian Portuguese.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Backend:** PHP 8.3+, Laravel 13, session-based authentication (same-domain cookie + CSRF), WebAuthn via `laragear/webauthn`
+- **Frontend:** Vue 3, Quasar 2, TypeScript, Vue Router, Vite
+- **Database:** SQLite by default (sessions, cache and queue also use the database)
+- **Tests:** PHPUnit (feature tests with `RefreshDatabase`)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+### Authentication
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Session login with "remember me" and throttling.
+- **Passkeys (WebAuthn):** sign in without a password; users register and remove passkeys from their account page.
+- **Forgot password:** emailed reset link (single-use, expires in 60 minutes). The request endpoint never reveals whether an e-mail has an account.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Account
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Edit profile, change e-mail and change password.
+- **Active sessions:** list every device signed in, revoke one or all the others.
+- Delete own account (also drops its sessions).
+- Per-user appearance settings: five themes plus automatic, font family, font size and text case.
 
-## Agentic Development
+### User management
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Users table with virtual scrolling, server-side sorting and an offset/limit window API.
+- Quick search over id, name and e-mail (`??` wildcard support).
+- **Advanced filter:** nested AND/OR groups with 16 operators (equals, contains, starts/ends with, in, between, is null, ...). Fields are whitelisted by the backend and the tree is size-limited.
+- **Saved filters** per user, and per-user visible-column selection.
+- Create, edit and delete users, assigning roles in the same dialog.
+
+### Roles and permissions (RBAC)
+
+- **Permissions come from routes.** Every route behind the `rbac` middleware is one permission, named after the route (for example `users.index`). Nobody creates permissions by hand.
+- `php artisan permissions:sync` (or `./sync-permissions.sh`) keeps the `permissions` table equal to the routes: it creates new ones, refreshes labels and removes the ones whose route is gone. Labels live in `lang/pt-BR/permissions.php`.
+- **Roles editor** (admins only): a role is a name, a description and the permissions ticked for it. Users can hold several roles.
+- Administrators (`is_admin`) bypass every permission check. A protected route without a name is denied, never left open.
+- Non-admins can only hand out roles they hold themselves, and cannot touch admins or users with permissions they lack (`UserPolicy`).
+- The signed-in user's permissions are sent to the SPA, which hides menu items and guards routes accordingly (the API enforces them regardless).
+- **Guineapig:** a throwaway CRUD resource used to exercise RBAC. It is registered only in the `local` and `testing` environments (`routes/sandbox.php`, `database/migrations/sandbox`), so it never exists in production.
+
+## Requirements
+
+- PHP 8.3+ with the SQLite extension, and Composer
+- Node.js and npm
+- Optional: [Mailpit](https://mailpit.axllent.org) to read the e-mails sent in development
+
+## Getting started
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup                 # install deps, create .env, app key, migrate, build assets
+php artisan db:seed            # 100 users, including admin@localhost
+php artisan permissions:sync   # create the permissions from the routes
+composer dev                   # php artisan serve + queue + vite
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The seeded administrator is `admin@localhost`; all seeded users share the factory default password (`password`).
 
-## Contributing
+To receive e-mails locally, run Mailpit and keep the defaults of `.env.example` (SMTP on `127.0.0.1:1025`); the inbox is at http://localhost:8025.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Testing
 
-## Code of Conduct
+```bash
+composer test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The frontend is type-checked and built with `npm run build`.
 
-## Security Vulnerabilities
+## Adding a protected resource
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Register its routes with the `auth` and `rbac` middleware, giving them names (`Route::apiResource('things', ...)` names them `things.index`, `things.store`, ...).
+2. Add the labels to `lang/pt-BR/permissions.php`.
+3. Run `php artisan permissions:sync` (also on every deploy) and tick the new permissions in the roles editor.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `app/Http/Controllers` | API controllers (auth, account, passkeys, users, roles, permissions) |
+| `app/Http/Middleware/EnsureHasPermission.php` | the `rbac` middleware |
+| `app/Services` | `AdvancedFilter` and `LikeSearch`, reusable by any listing |
+| `app/Console/Commands/SyncPermissions.php` | `permissions:sync` |
+| `resources/ts` | Quasar SPA: pages, components, router, auth store, themes |
+| `routes/web.php` | API (`/api/*`) and the SPA catch-all |
+| `tests/Feature` | feature tests for auth, accounts, users, roles and RBAC |
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
