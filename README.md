@@ -1,10 +1,12 @@
 # Laravel + Quasar
 
-A Laravel 13 API with a Quasar (Vue 3 + TypeScript) single-page app, built around **user management and role-based permissions**. It is meant as a solid starting point for back-office applications: authentication, account security, a searchable users table and a permissions system driven by the application's own routes.
+A **full-stack application in a single repository**: a Laravel 13 backend and a Quasar (Vue 3 + TypeScript) single-page app, built around **user management and role-based permissions**. It is meant as a solid starting point for back-office applications: authentication, account security, a searchable users table and a permissions system driven by the application's own routes.
 
 The UI is in Brazilian Portuguese.
 
 ## Stack
+
+This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all route renders a single Blade view (`resources/views/app.blade.php`) that loads the Vite bundle, and the API lives under `/api` on the same origin. Because of that there is a single deployment, a single session cookie with CSRF protection (no tokens, no CORS) and one test and build workflow. The SPA sources are in `resources/ts` and Vite compiles them into `public/build`.
 
 - **Backend:** PHP 8.3+, Laravel 13, session-based authentication (same-domain cookie + CSRF), WebAuthn via `laragear/webauthn`
 - **Frontend:** Vue 3, Quasar 2, TypeScript, Vue Router, Vite
