@@ -78,7 +78,10 @@ async function submitPasskey() {
                                 :error="!!errors.password"
                                 :error-message="errors.password?.[0]"
                             />
-                            <q-checkbox v-model="form.remember" label="Lembrar de mim" />
+                            <div class="row items-center justify-between">
+                                <q-checkbox v-model="form.remember" label="Lembrar de mim" />
+                                <router-link :to="{ name: 'forgot-password' }" class="text-primary">Esqueceu sua senha?</router-link>
+                            </div>
                         </q-card-section>
 
                         <q-card-actions class="q-pa-md">

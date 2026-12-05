@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasskeyController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavedFilterController;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 // Session-based auth for the SPA (same domain: session cookie + CSRF via XSRF-TOKEN).
 Route::prefix('api')->middleware(AppendPermissions::class)->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
+    Route::middleware(['guest', 'throttle:5,1'])->group(function () {
+        Route::post('/forgot-password', [PasswordResetController::class, 'sendLink']);
+        Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+    });
     Route::prefix('passkeys/login')->middleware(['guest', 'throttle:5,1'])->group(function () {
         Route::post('/options', [PasskeyController::class, 'loginOptions']);
         Route::post('/', [PasskeyController::class, 'login']);

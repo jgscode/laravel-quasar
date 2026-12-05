@@ -12,6 +12,18 @@ const router = createRouter({
             component: () => import('./pages/LoginPage.vue'),
         },
         {
+            path: '/esqueci-senha',
+            name: 'forgot-password',
+            meta: { guest: true },
+            component: () => import('./pages/ForgotPasswordPage.vue'),
+        },
+        {
+            path: '/redefinir-senha/:token',
+            name: 'reset-password',
+            meta: { guest: true },
+            component: () => import('./pages/ResetPasswordPage.vue'),
+        },
+        {
             path: '/',
             component: MainLayout,
             meta: { requiresAuth: true },
