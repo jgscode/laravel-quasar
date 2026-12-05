@@ -63,6 +63,16 @@ The seeded administrator is `admin@localhost`; all seeded users share the factor
 
 To receive e-mails locally, run Mailpit and keep the defaults of `.env.example` (SMTP on `127.0.0.1:1025`); the inbox is at http://localhost:8025.
 
+## AI tooling (Laravel Boost)
+
+[Laravel Boost](https://laravel.com/docs/boost) is installed as a dev dependency and configured for **Claude Code**: guidelines in `CLAUDE.md`, skills in `.claude/skills` and the MCP server in `.mcp.json`. The selection is stored in `boost.json`.
+
+To use another agent (Cursor, Codex, Copilot, ...), run the installer and pick it in the prompt:
+
+```bash
+php artisan boost:install
+```
+
 ## Testing
 
 ```bash
