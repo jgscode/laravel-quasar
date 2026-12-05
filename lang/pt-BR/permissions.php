@@ -13,12 +13,12 @@ return [
     ],
 
     // Test subject (local and testing environments only).
-    'products' => [
-        '_group' => 'Produtos (cobaia)',
-        'index' => 'Listar produtos',
-        'show' => 'Ver produto',
-        'store' => 'Criar produtos',
-        'update' => 'Editar produtos',
-        'destroy' => 'Excluir produtos',
+    'guineapigs' => [
+        '_group' => 'Cobaias',
+        'index' => 'Listar cobaias',
+        'show' => 'Ver cobaia',
+        'store' => 'Criar cobaias',
+        'update' => 'Editar cobaias',
+        'destroy' => 'Excluir cobaias',
     ],
 ];

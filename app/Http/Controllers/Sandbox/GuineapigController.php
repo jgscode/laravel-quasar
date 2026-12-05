@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Sandbox;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
+use App\Models\Guineapig;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,33 +11,33 @@ use Illuminate\Http\Request;
  * RBAC test subject: a plain CRUD whose five routes are protected by the `rbac` middleware.
  * Registered only in the local and testing environments (routes/sandbox.php).
  */
-class ProductController extends Controller
+class GuineapigController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Product::query()->orderBy('name')->get());
+        return response()->json(Guineapig::query()->orderBy('name')->get());
     }
 
-    public function show(Product $product): JsonResponse
+    public function show(Guineapig $guineapig): JsonResponse
     {
-        return response()->json($product);
+        return response()->json($guineapig);
     }
 
     public function store(Request $request): JsonResponse
     {
-        return response()->json(Product::create($this->validated($request)), 201);
+        return response()->json(Guineapig::create($this->validated($request)), 201);
     }
 
-    public function update(Request $request, Product $product): JsonResponse
+    public function update(Request $request, Guineapig $guineapig): JsonResponse
     {
-        $product->update($this->validated($request));
+        $guineapig->update($this->validated($request));
 
-        return response()->json($product);
+        return response()->json($guineapig);
     }
 
-    public function destroy(Product $product): JsonResponse
+    public function destroy(Guineapig $guineapig): JsonResponse
     {
-        $product->delete();
+        $guineapig->delete();
 
         return response()->json(status: 204);
     }
@@ -48,8 +48,6 @@ class ProductController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
-            'stock' => ['required', 'integer', 'min:0'],
         ]);
     }
 }

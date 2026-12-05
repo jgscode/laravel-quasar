@@ -189,7 +189,7 @@ class UserRolesTest extends TestCase
     public function test_non_admin_cannot_touch_users_with_permissions_they_lack(): void
     {
         [$manager] = $this->manager();
-        $stronger = $this->userWith($this->roleWith('Dono', [...self::USERS, 'products.destroy']));
+        $stronger = $this->userWith($this->roleWith('Dono', [...self::USERS, 'guineapigs.destroy']));
         $weaker = $this->userWith($this->roleWith('Leitor', ['users.index']));
 
         $this->actingAs($manager)->putJson("/api/users/{$stronger->id}", $this->payload(['email' => 'x@example.com']))->assertForbidden();

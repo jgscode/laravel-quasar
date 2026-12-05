@@ -2,20 +2,15 @@
 
 namespace App\Models;
 
-use Database\Factories\ProductFactory;
+use Database\Factories\GuineapigFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /** RBAC test subject: exists only where database/migrations/sandbox is loaded (local, testing). */
-#[Fillable(['name', 'description', 'price', 'stock'])]
-class Product extends Model
+#[Fillable(['name', 'description'])]
+class Guineapig extends Model
 {
-    /** @use HasFactory<ProductFactory> */
+    /** @use HasFactory<GuineapigFactory> */
     use HasFactory;
-
-    protected function casts(): array
-    {
-        return ['price' => 'decimal:2', 'stock' => 'integer'];
-    }
 }
