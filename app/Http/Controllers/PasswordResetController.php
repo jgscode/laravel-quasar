@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -31,7 +32,10 @@ class PasswordResetController extends Controller
         ]);
 
         $status = Password::reset($data, function ($user, string $password) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            DB::transaction(function () use ($user, $password) {
+                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            });
 
             event(new PasswordReset($user));
         });

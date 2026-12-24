@@ -65,6 +65,7 @@ class AccountTest extends TestCase
                 'current_password' => 'password',
                 'password' => 'new-password-123',
                 'password_confirmation' => 'new-password-123',
+                'logout_other_sessions' => true,
             ])
             ->assertNoContent();
 
