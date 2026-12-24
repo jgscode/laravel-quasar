@@ -57,17 +57,20 @@ class UserManagementTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Zeca Silva',
+            'email' => 'zeca@example.com',
             'created_at' => '2031-07-09 10:00:00',
             'remember_token' => 'secrettoken',
         ]);
+        $admin = User::factory()->create(['is_admin' => true, 'email' => 'admin@example.com']);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($admin)
             ->getJson("/api/users?search={$user->id}")
             ->assertOk()
+            ->assertJsonPath('total', 1)
             ->assertJsonPath('data.0.id', $user->id);
 
         foreach (['2031-07-09', 'secrettoken'] as $term) {
-            $this->actingAs($this->admin())
+            $this->actingAs($admin)
                 ->getJson("/api/users?search={$term}")
                 ->assertOk()
                 ->assertJsonPath('total', 0);
