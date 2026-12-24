@@ -19,7 +19,7 @@ This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all 
 
 - Session login with "remember me" and throttling.
 - **Passkeys (WebAuthn):** sign in without a password; users register and remove passkeys from their account page.
-- **Forgot password:** emailed reset link (single-use, expires in 60 minutes). The request endpoint never reveals whether an e-mail has an account. Resetting the password ends every session of the user.
+- **Forgot password:** emailed reset link (single-use, expires in 60 minutes). The request endpoint never reveals whether an e-mail has an account. Resetting the password ends every session of the user, and so does an admin setting a new one for them.
 
 ### Account
 

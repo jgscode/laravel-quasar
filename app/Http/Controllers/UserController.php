@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\AdvancedFilter;
 use App\Services\LikeSearch;
+use App\Services\SessionRevoker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,6 +120,10 @@ class UserController extends Controller
         DB::transaction(function () use ($user, $actor, $request) {
             $user->save();
             $this->assignRoles($actor, $user, $request);
+
+            if ($request->filled('password')) {
+                SessionRevoker::revokeAll($user);
+            }
         });
 
         return response()->json($user->load('roles:id,name'));

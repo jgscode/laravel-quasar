@@ -139,6 +139,55 @@ class SessionRevocationTest extends TestCase
         $this->assertSame($user->password, $user->fresh()->password);
     }
 
+    public function test_admin_setting_a_users_password_ends_that_users_sessions(): void
+    {
+        $user = User::factory()->create();
+        $this->signIn('laptop', $user);
+        $this->signIn('phone', $user, remember: true);
+        $this->signIn('admin', User::factory()->create(['is_admin' => true]));
+
+        $this->updateUser('admin', $user, ['password' => 'nova-senha-123'])->assertOk();
+
+        $this->assertSignedOut('laptop');
+        $this->assertSignedOut('phone');
+        $this->assertSignedIn('admin');
+    }
+
+    public function test_admin_editing_a_user_without_a_new_password_keeps_sessions(): void
+    {
+        $user = User::factory()->create();
+        $this->signIn('phone', $user, remember: true);
+        $this->signIn('admin', User::factory()->create(['is_admin' => true]));
+
+        $this->updateUser('admin', $user, ['password' => ''])->assertOk();
+
+        $this->assertSignedIn('phone');
+        $this->assertStillRemembered('phone');
+    }
+
+    public function test_admin_setting_own_password_on_the_users_screen_stays_signed_in(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->signIn('phone', $admin, remember: true);
+        $this->signIn('laptop', $admin, remember: true);
+
+        $this->updateUser('laptop', $admin, ['password' => 'nova-senha-123'])->assertOk();
+
+        $this->assertSignedOut('phone');
+        $this->assertSignedIn('laptop');
+        $this->assertStillRemembered('laptop');
+    }
+
+    /** @param  array<string, string>  $extra */
+    private function updateUser(string $device, User $user, array $extra): TestResponse
+    {
+        return $this->requestFrom($device, 'PUT', "/api/users/{$user->id}", [
+            'name' => $user->name,
+            'email' => $user->email,
+            ...$extra,
+        ]);
+    }
+
     private function signIn(string $device, User $user, bool $remember = false): void
     {
         $this->requestFrom($device, 'POST', '/api/login', [
