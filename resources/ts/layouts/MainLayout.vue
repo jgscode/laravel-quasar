@@ -7,6 +7,8 @@ import ConfigPanel from '../components/settings/ConfigPanel.vue';
 import ThemePicker from '../components/settings/ThemePicker.vue';
 
 const router = useRouter();
+// APP_NAME, rendered by resources/views/app.blade.php.
+const appName = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content;
 const drawerOpen = ref(false);
 const configOpen = ref(false);
 
@@ -29,7 +31,7 @@ function logout() {
         <q-header elevated class="main-header">
             <q-toolbar>
                 <q-btn flat round dense icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
-                <q-toolbar-title>Laravel + Quasar</q-toolbar-title>
+                <q-toolbar-title>{{ appName }}</q-toolbar-title>
                 <q-btn flat round dense icon="account_circle" aria-label="Conta">
                     <q-tooltip>Conta</q-tooltip>
                     <q-menu>
