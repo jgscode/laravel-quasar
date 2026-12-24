@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Database\Query\Builder;
+use App\Services\SessionRevoker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -48,10 +47,12 @@ class AccountController extends Controller
         ]);
 
         $request->user()->update(['password' => $data['password']]);
-        $this->forgetOtherRememberedDevices($request);
 
         if ($request->boolean('logout_other_sessions')) {
-            $this->otherSessions($request)->delete();
+            SessionRevoker::revokeAll($request->user());
+        } else {
+            // Laravel drops every "remember me" cookie when the password changes: renew this one.
+            SessionRevoker::forgetRememberedDevices($request->user());
         }
 
         return response()->json(status: 204);
@@ -120,7 +121,8 @@ class AccountController extends Controller
     {
         $current = $request->session()->getId();
 
-        $sessions = $this->userSessions($request)
+        $sessions = DB::table(config('session.table', 'sessions'))
+            ->where('user_id', $request->user()->id)
             ->orderByDesc('last_activity')
             ->get(['id', 'ip_address', 'user_agent', 'last_activity'])
             ->map(fn ($session) => [
@@ -136,51 +138,15 @@ class AccountController extends Controller
 
     public function revokeSession(Request $request, string $id): JsonResponse
     {
-        $this->forgetOtherRememberedDevices($request);
-        $this->otherSessions($request)->where('id', $id)->delete();
+        SessionRevoker::revoke($request->user(), $id);
 
         return response()->json(status: 204);
     }
 
     public function revokeOtherSessions(Request $request): JsonResponse
     {
-        $this->forgetOtherRememberedDevices($request);
-        $this->otherSessions($request)->delete();
+        SessionRevoker::revokeAll($request->user());
 
         return response()->json(status: 204);
-    }
-
-    /**
-     * Without this, a device whose session was deleted signs itself back in through its
-     * "remember me" cookie. Laravel keeps a single remember token per user, so every device is
-     * forgotten; the current one gets a new cookie if it had one. That login changes the
-     * session id, so call this before reading the current id.
-     */
-    private function forgetOtherRememberedDevices(Request $request): void
-    {
-        $user = $request->user();
-        $user->setRememberToken(Str::random(60));
-        $user->save();
-
-        $guard = Auth::guard('web');
-
-        if ($request->hasCookie($guard->getRecallerName())) {
-            $guard->login($user, remember: true);
-        }
-    }
-
-    private function userSessions(Request $request): Builder
-    {
-        return DB::table(config('session.table', 'sessions'))
-            ->where('user_id', $request->user()->id);
-    }
-
-    /**
-     * Every session except the current one, so it can never be revoked from
-     * here (use logout for that).
-     */
-    private function otherSessions(Request $request): Builder
-    {
-        return $this->userSessions($request)->where('id', '!=', $request->session()->getId());
     }
 }
