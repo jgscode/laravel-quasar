@@ -59,6 +59,12 @@ export const auth = reactive({
         this.loaded = true;
     },
 
+    // The server no longer knows this session: the next fetchUser() asks it again.
+    forget(): void {
+        this.user = null;
+        this.loaded = false;
+    },
+
     async logout(): Promise<void> {
         await window.axios.post('/api/logout');
         this.user = null;

@@ -1,3 +1,5 @@
+import { Notify } from 'quasar';
+import { isAxiosError } from 'axios';
 import { createRouter, createWebHistory } from 'vue-router';
 import MainLayout from './layouts/MainLayout.vue';
 import { auth } from './stores/auth';
@@ -55,6 +57,18 @@ router.beforeEach(async (to) => {
     if (to.meta.requiresAdmin && !user?.is_admin) return { name: 'home' };
     if (to.meta.permission && !auth.can(to.meta.permission)) return { name: 'home' };
     if (to.meta.guest && user) return { name: 'home' };
+});
+
+// Session expired or revoked. Writes may fail the CSRF check (419) before reaching the
+// authentication one (401); the guard's fetchUser() then also renews the CSRF cookie.
+window.axios.interceptors.response.use(undefined, (error: unknown) => {
+    if (auth.user && isAxiosError(error) && [401, 419].includes(error.response?.status ?? 0)) {
+        auth.forget();
+        Notify.create({ type: 'warning', message: 'Sua sessão expirou. Entre novamente.' });
+        router.push({ name: 'login' });
+    }
+
+    return Promise.reject(error);
 });
 
 export default router;
