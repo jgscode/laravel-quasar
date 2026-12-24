@@ -26,6 +26,7 @@ This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all 
 - Edit profile, change e-mail and change password, choosing whether to sign out the other devices.
 - **Active sessions:** list every device signed in, revoke one or all the others. Either way, "remember me" stops working on every other device.
 - Delete own account (also drops its sessions).
+- When the session expires or is revoked, the next request sends the user back to the login page with a notice.
 - Per-user appearance settings: five themes plus automatic, font family, font size and text case.
 
 ### User management
@@ -61,7 +62,15 @@ php artisan permissions:sync   # create the permissions from the routes
 composer dev                   # php artisan serve + queue + vite
 ```
 
-The seeded administrator is `admin@localhost`; all seeded users share the factory default password (`password`).
+The seeded administrator is `admin@localhost`; all seeded users share the factory default password (`password`). For that reason the seeder refuses to run outside the `local` and `testing` environments.
+
+On a real environment, skip the seeder and create the first administrator with:
+
+```bash
+php artisan admin:create       # asks for name, e-mail and password
+```
+
+Set `APP_NAME` in `.env`: it is the name shown in the interface and in the e-mails.
 
 To receive e-mails locally, run Mailpit and keep the defaults of `.env.example` (SMTP on `127.0.0.1:1025`); the inbox is at http://localhost:8025.
 
@@ -96,7 +105,8 @@ The frontend is type-checked and built with `npm run build`.
 | `app/Http/Controllers` | API controllers (auth, account, passkeys, users, roles, permissions) |
 | `app/Http/Middleware/EnsureHasPermission.php` | the `rbac` middleware |
 | `app/Services` | `AdvancedFilter` and `LikeSearch`, reusable by any listing |
-| `app/Console/Commands/SyncPermissions.php` | `permissions:sync` |
+| `app/Console/Commands` | `permissions:sync` and `admin:create` |
+| `lang/pt-BR` | validation messages, field names and permission labels |
 | `resources/ts` | Quasar SPA: pages, components, router, auth store, themes |
 | `routes/web.php` | API (`/api/*`) and the SPA catch-all |
 | `tests/Feature` | feature tests for auth, accounts, users, roles and RBAC |
