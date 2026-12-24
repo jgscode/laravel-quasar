@@ -8,7 +8,7 @@ The UI is in Brazilian Portuguese.
 
 This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all route renders a single Blade view (`resources/views/app.blade.php`) that loads the Vite bundle, and the API lives under `/api` on the same origin. Because of that there is a single deployment, a single session cookie with CSRF protection (no tokens, no CORS) and one test and build workflow. The SPA sources are in `resources/ts` and Vite compiles them into `public/build`.
 
-- **Backend:** PHP 8.3+, Laravel 13, session-based authentication (same-domain cookie + CSRF), WebAuthn via `laragear/webauthn`
+- **Backend:** PHP 8.4.1+, Laravel 13, session-based authentication (same-domain cookie + CSRF), WebAuthn via `laragear/webauthn`
 - **Frontend:** Vue 3, Quasar 2, TypeScript, Vue Router, Vite
 - **Database:** SQLite by default (sessions, cache and queue also use the database)
 - **Tests:** PHPUnit (feature tests with `RefreshDatabase`)
@@ -48,8 +48,8 @@ This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all 
 
 ## Requirements
 
-- PHP 8.3+ with the SQLite extension, and Composer
-- Node.js and npm
+- PHP 8.4.1+ with the SQLite extension, and Composer
+- Node.js 22.12+ and npm
 - Optional: [Mailpit](https://mailpit.axllent.org) to read the e-mails sent in development
 
 ## Getting started
