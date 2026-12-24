@@ -19,12 +19,12 @@ This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all 
 
 - Session login with "remember me" and throttling.
 - **Passkeys (WebAuthn):** sign in without a password; users register and remove passkeys from their account page.
-- **Forgot password:** emailed reset link (single-use, expires in 60 minutes). The request endpoint never reveals whether an e-mail has an account.
+- **Forgot password:** emailed reset link (single-use, expires in 60 minutes). The request endpoint never reveals whether an e-mail has an account. Resetting the password ends every session of the user.
 
 ### Account
 
-- Edit profile, change e-mail and change password.
-- **Active sessions:** list every device signed in, revoke one or all the others.
+- Edit profile, change e-mail and change password, choosing whether to sign out the other devices.
+- **Active sessions:** list every device signed in, revoke one or all the others. Either way, "remember me" stops working on every other device.
 - Delete own account (also drops its sessions).
 - Per-user appearance settings: five themes plus automatic, font family, font size and text case.
 

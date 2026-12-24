@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -43,9 +44,15 @@ class AccountController extends Controller
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', Password::defaults()],
+            'logout_other_sessions' => ['required', 'boolean'],
         ]);
 
         $request->user()->update(['password' => $data['password']]);
+        $this->forgetOtherRememberedDevices($request);
+
+        if ($request->boolean('logout_other_sessions')) {
+            $this->otherSessions($request)->delete();
+        }
 
         return response()->json(status: 204);
     }
@@ -129,6 +136,7 @@ class AccountController extends Controller
 
     public function revokeSession(Request $request, string $id): JsonResponse
     {
+        $this->forgetOtherRememberedDevices($request);
         $this->otherSessions($request)->where('id', $id)->delete();
 
         return response()->json(status: 204);
@@ -136,9 +144,29 @@ class AccountController extends Controller
 
     public function revokeOtherSessions(Request $request): JsonResponse
     {
+        $this->forgetOtherRememberedDevices($request);
         $this->otherSessions($request)->delete();
 
         return response()->json(status: 204);
+    }
+
+    /**
+     * Without this, a device whose session was deleted signs itself back in through its
+     * "remember me" cookie. Laravel keeps a single remember token per user, so every device is
+     * forgotten; the current one gets a new cookie if it had one. That login changes the
+     * session id, so call this before reading the current id.
+     */
+    private function forgetOtherRememberedDevices(Request $request): void
+    {
+        $user = $request->user();
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        $guard = Auth::guard('web');
+
+        if ($request->hasCookie($guard->getRecallerName())) {
+            $guard->login($user, remember: true);
+        }
     }
 
     private function userSessions(Request $request): Builder

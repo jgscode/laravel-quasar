@@ -22,10 +22,18 @@ async function load() {
     }
 }
 
-async function revoke(session: Session) {
-    await window.axios.delete(`/api/account/sessions/${session.id}`);
-    sessions.value = sessions.value.filter((s) => s.id !== session.id);
-    Notify.create({ type: 'positive', message: 'Sessão encerrada' });
+function revoke(session: Session) {
+    Dialog.create({
+        title: 'Encerrar sessão',
+        message: 'Este dispositivo será desconectado. Os demais continuam conectados, mas o "Lembrar de mim" deles deixa de valer e eles pedirão login quando a sessão expirar.',
+        cancel: { label: 'Cancelar', flat: true },
+        ok: { label: 'Encerrar', color: 'negative' },
+        persistent: true,
+    }).onOk(async () => {
+        await window.axios.delete(`/api/account/sessions/${session.id}`);
+        sessions.value = sessions.value.filter((s) => s.id !== session.id);
+        Notify.create({ type: 'positive', message: 'Sessão encerrada' });
+    });
 }
 
 function revokeOthers() {

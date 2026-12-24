@@ -3,11 +3,12 @@ import { reactive } from 'vue';
 import { Notify } from 'quasar';
 import { useSubmit } from '../../composables/useSubmit';
 
-const form = reactive({ current_password: '', password: '', password_confirmation: '' });
+const form = reactive({ current_password: '', password: '', password_confirmation: '', logout_other_sessions: true });
 
 const { errors, loading, submit } = useSubmit(async () => {
     await window.axios.put('/api/account/password', form);
     form.current_password = form.password = form.password_confirmation = '';
+    form.logout_other_sessions = true;
     Notify.create({ type: 'positive', message: 'Senha alterada' });
 });
 </script>
@@ -42,6 +43,7 @@ const { errors, loading, submit } = useSubmit(async () => {
                     label="Confirmar nova senha"
                     autocomplete="new-password"
                 />
+                <q-checkbox v-model="form.logout_other_sessions" label="Desconectar os outros dispositivos" />
             </q-card-section>
             <q-card-actions align="right" class="q-px-md q-pb-md">
                 <q-btn type="submit" color="primary" label="Alterar senha" :loading="loading" />
