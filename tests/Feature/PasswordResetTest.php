@@ -26,6 +26,18 @@ class PasswordResetTest extends TestCase
         });
     }
 
+    public function test_reset_email_is_entirely_in_portuguese(): void
+    {
+        $user = User::factory()->create();
+
+        $html = (string) (new ResetPassword('token'))->toMail($user)->render();
+
+        $this->assertStringContainsString('Olá!', $html);
+        $this->assertStringContainsString('Atenciosamente,', $html);
+        $this->assertStringContainsString('não funcionar, copie e cole o endereço abaixo no navegador:', $html);
+        $this->assertStringContainsString('Todos os direitos reservados.', $html);
+    }
+
     public function test_unknown_email_gets_the_same_answer_and_no_mail(): void
     {
         Notification::fake();
