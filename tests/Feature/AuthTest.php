@@ -27,9 +27,16 @@ class AuthTest extends TestCase
 
         $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('email');
+            ->assertJsonPath('errors.email.0', 'E-mail ou senha incorretos.');
 
         $this->assertGuest();
+    }
+
+    public function test_validation_errors_are_in_portuguese(): void
+    {
+        $this->postJson('/api/login', ['password' => 'password'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'O campo e-mail é obrigatório.');
     }
 
     public function test_user_can_log_out(): void
