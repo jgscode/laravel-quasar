@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vue-tsc --noEmit && vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "clean:hot": "node -e \"require('fs').rmSync('public/hot', { force: true })\""
     },
     "devDependencies": {
         "@quasar/vite-plugin": "^2.0.2",
