@@ -86,6 +86,19 @@ onUnmounted(() => applySettings(userSettings()));
                         :class="['config-toggle', { 'config-toggle--vertical': $q.screen.lt.sm }]"
                     />
                 </div>
+
+                <div class="text-subtitle2 text-grey q-pt-sm">Desempenho</div>
+                <q-item tag="label" class="q-px-none">
+                    <q-item-section>
+                        <q-item-label>Efeitos reduzidos</q-item-label>
+                        <q-item-label caption>
+                            Desliga desfoque, transições e animações. Ajuda em computadores mais lentos.
+                        </q-item-label>
+                    </q-item-section>
+                    <q-item-section side>
+                        <q-toggle v-model="form.reduced_effects" aria-label="Efeitos reduzidos" />
+                    </q-item-section>
+                </q-item>
             </q-card-section>
 
             <q-card-actions class="q-px-md q-pb-md">

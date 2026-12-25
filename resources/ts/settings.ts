@@ -7,11 +7,13 @@ export interface Settings {
     text_case: 'normal' | 'uppercase' | 'lowercase' | 'capitalize';
     font_size: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     theme: ThemeChoice;
+    // Drops blur, transitions and ripples, for slower computers.
+    reduced_effects: boolean;
     // Visible table columns per resource (e.g. `users`); absent means all.
     columns?: Record<string, string[]>;
 }
 
-export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md', theme: DEFAULT_THEME };
+export const defaultSettings: Settings = { font_family: 'default', text_case: 'normal', font_size: 'md', theme: DEFAULT_THEME, reduced_effects: false };
 
 export const fontFamilies: Record<Settings['font_family'], { label: string; css: string }> = {
     default: { label: 'Padrão (Roboto)', css: '' },
@@ -40,7 +42,7 @@ export function userSettings(): Settings {
 }
 
 // Writes the settings to the document: a font-family override, a text-case
-// attribute and a size scale (all consumed by resources/scss/app.scss).
+// attribute, a size scale and the reduced-effects flag (all consumed by resources/scss/app.scss).
 export function applySettings(s: Settings) {
     const root = document.documentElement;
     const family = fontFamilies[s.font_family]?.css;
@@ -49,6 +51,7 @@ export function applySettings(s: Settings) {
     root.style.setProperty('--app-font-scale', String(fontSizes[s.font_size]?.scale ?? 1));
     if (s.text_case === 'normal') delete root.dataset.textCase;
     else root.dataset.textCase = s.text_case;
+    root.toggleAttribute('data-reduced-effects', s.reduced_effects);
     applyTheme(s.theme);
 }
 
