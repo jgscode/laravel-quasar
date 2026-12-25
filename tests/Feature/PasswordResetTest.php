@@ -26,6 +26,22 @@ class PasswordResetTest extends TestCase
         });
     }
 
+    public function test_reset_link_ignores_a_forged_host(): void
+    {
+        config(['app.url' => 'https://app.example']);
+        Notification::fake();
+        $user = User::factory()->create();
+
+        // Absolute URL: the test client would overwrite a bare Host header.
+        $this->postJson('http://evil.example/api/forgot-password', ['email' => $user->email])->assertNoContent();
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($n) use ($user) {
+            $this->assertStringStartsWith('https://app.example/redefinir-senha/', $n->toMail($user)->actionUrl);
+
+            return true;
+        });
+    }
+
     public function test_reset_email_is_entirely_in_portuguese(): void
     {
         $user = User::factory()->create();

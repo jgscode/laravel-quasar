@@ -70,7 +70,7 @@ On a real environment, skip the seeder and create the first administrator with:
 php artisan admin:create       # asks for name, e-mail and password
 ```
 
-Set `APP_NAME` in `.env`: it is the name shown in the interface and in the e-mails.
+Set `APP_NAME` in `.env`: it is the name shown in the interface and in the e-mails. Set `APP_URL` to the address people open, port included: the password reset link is built from it.
 
 To receive e-mails locally, run Mailpit and keep the defaults of `.env.example` (SMTP on `127.0.0.1:1025`); the inbox is at http://localhost:8025.
 
