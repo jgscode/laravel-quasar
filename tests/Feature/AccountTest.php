@@ -156,6 +156,22 @@ class AccountTest extends TestCase
             ->assertJsonValidationErrors('theme');
     }
 
+    public function test_user_can_save_reduced_effects(): void
+    {
+        $user = User::factory()->create();
+        $base = ['font_family' => 'default', 'text_case' => 'normal', 'font_size' => 'md'];
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', [...$base, 'reduced_effects' => true])
+            ->assertOk()
+            ->assertJsonPath('settings.reduced_effects', true);
+
+        $this->actingAs($user)
+            ->putJson('/api/account/settings', [...$base, 'reduced_effects' => 'talvez'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('reduced_effects');
+    }
+
     public function test_user_can_save_visible_columns_per_resource(): void
     {
         $user = User::factory()->create();

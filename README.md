@@ -27,7 +27,7 @@ This is one project, not two: Laravel serves the Quasar SPA itself. A catch-all 
 - **Active sessions:** list every device signed in, revoke one or all the others. Either way, "remember me" stops working on every other device.
 - Delete own account (also drops its sessions).
 - When the session expires or is revoked, the next request sends the user back to the login page with a notice.
-- Per-user appearance settings: five themes plus automatic, font family, font size and text case.
+- Per-user appearance settings: five themes plus automatic, font family, font size, text case and reduced effects (no blur or animations, for slower computers).
 
 ### User management
 

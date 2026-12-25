@@ -148,3 +148,31 @@ html[data-text-case] {
         text-transform: none;
     }
 }
+
+// Reduced effects (user setting): no blur, transitions, skeleton shimmer or ripples.
+html[data-reduced-effects] {
+    *,
+    *::before,
+    *::after {
+        backdrop-filter: none !important;
+        transition: none !important;
+    }
+
+    .q-skeleton,
+    .q-skeleton::after {
+        animation: none !important;
+    }
+
+    .q-ripple {
+        display: none;
+    }
+
+    // Without the blur, frosted table cells turn opaque so the rows underneath do not show through.
+    .q-table thead tr th {
+        background: linear-gradient(var(--row-head), var(--row-head)), var(--row-odd) !important;
+    }
+
+    .q-table tbody .sticky-col {
+        background: var(--row-bg) !important;
+    }
+}

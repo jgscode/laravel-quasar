@@ -65,6 +65,7 @@ class AccountController extends Controller
             'text_case' => ['required', Rule::in(['normal', 'uppercase', 'lowercase', 'capitalize'])],
             'font_size' => ['required', Rule::in(['xs', 'sm', 'md', 'lg', 'xl'])],
             'theme' => ['sometimes', Rule::in(['auto', 'light', 'black', 'blue', 'pale', 'code'])],
+            'reduced_effects' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
