@@ -27,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin', fn (User $user) => $user->is_admin);
 
         // The reset link opens the SPA page; the e-mail is in Portuguese like the rest of the app.
-        $resetUrl = fn (User $user, string $token) => url('/redefinir-senha/'.$token.'?'.http_build_query(['email' => $user->email]));
+        // Built from APP_URL, never from the request: a forged Host header must not decide where the token goes.
+        $resetUrl = fn (User $user, string $token) => rtrim(config('app.url'), '/').'/redefinir-senha/'.$token.'?'.http_build_query(['email' => $user->email]);
         ResetPassword::createUrlUsing($resetUrl);
         ResetPassword::toMailUsing(fn (User $user, string $token) => (new MailMessage)
             ->subject('Redefinição de senha')
